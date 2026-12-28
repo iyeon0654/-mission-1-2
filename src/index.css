@@ -257,3 +257,26 @@ h1 {
   border-radius: 6px;
   color: #ffffff;
 }
+
+/* 화면이 바뀌거나 기록이 도착하면 스르륵 나타난다. */
+.page,
+.page > article,
+.log-list > li {
+  animation: appear 0.4s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* 컴퓨터에서 움직임 줄이기를 켠 사람에게는 효과를 보여주지 않는다. */
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .page > article,
+  .log-list > li {
+    animation: none;
+  }
+}
