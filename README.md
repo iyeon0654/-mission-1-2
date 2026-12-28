@@ -2,7 +2,7 @@
 
 공부한 과목, 배운 내용, 공부 시간을 기록하는 React SPA입니다.
 
-- 배포 주소: (배포 후 추가)
+- 배포 주소: https://study-log-three-nu.vercel.app
 
 ## 기술 스택
 
