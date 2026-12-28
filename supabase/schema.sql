@@ -8,18 +8,25 @@ create table public.study_logs (
   created_at timestamptz not null default now()   -- 등록 시각(자동)
 );
 
--- 로그인 기능이 없는 연습용 앱이라 누구나 읽고 쓸 수 있게 연다.
--- 개인정보나 중요한 내용은 저장하지 않는다.
+-- 보기는 누구나, 쓰기/고치기/지우기는 로그인한 사람만 할 수 있게 한다.
+-- anon: 로그인하지 않은 사람, authenticated: 로그인한 사람
 alter table public.study_logs enable row level security;
 
-create policy "누구나 읽고 쓰기 (연습용)"
+create policy "보기는 누구나"
+  on public.study_logs
+  for select
+  to anon, authenticated
+  using (true);
+
+create policy "쓰기는 로그인한 사람만"
   on public.study_logs
   for all
-  to anon
+  to authenticated
   using (true)
   with check (true);
 
-grant select, insert, update, delete on public.study_logs to anon;
+grant select on public.study_logs to anon;
+grant select, insert, update, delete on public.study_logs to authenticated;
 
 -- 연결 확인용 예시 데이터
 insert into public.study_logs (subject, title, content, minutes) values

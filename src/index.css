@@ -51,6 +51,7 @@ a {
 
 .nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
 }
 
@@ -279,4 +280,14 @@ h1 {
   .log-list > li {
     animation: none;
   }
+}
+
+/* 메뉴 안의 로그아웃 버튼을 링크처럼 보이게 한다. */
+.nav-button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }

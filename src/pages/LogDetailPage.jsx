@@ -5,6 +5,7 @@ import Card from '../components/Card.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
 import Loading from '../components/Loading.jsx'
+import { useAuth } from '../hooks/useAuth.jsx'
 import { useLogDetail } from '../hooks/useLogDetail.js'
 import { useToast } from '../hooks/useToast.jsx'
 import { formatDate, formatMinutes } from '../lib/format.js'
@@ -14,6 +15,7 @@ export default function LogDetailPage() {
   // 주소가 /logs/123 이면 id는 "123" (문자열)
   const { id } = useParams()
   const { log, loading, error, reload } = useLogDetail(id)
+  const { user } = useAuth()
   const navigate = useNavigate()
   const showToast = useToast()
   const [deleting, setDeleting] = useState(false)
@@ -57,10 +59,18 @@ export default function LogDetailPage() {
       </Card>
       <div className="actions">
         <Link to="/logs">목록으로</Link>
-        <Link to={`/logs/${log.id}/edit`}>수정하기</Link>
-        <Button variant="danger" onClick={handleDelete} disabled={deleting}>
-          {deleting ? '삭제 중...' : '삭제하기'}
-        </Button>
+        {user ? (
+          <>
+            <Link to={`/logs/${log.id}/edit`}>수정하기</Link>
+            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+              {deleting ? '삭제 중...' : '삭제하기'}
+            </Button>
+          </>
+        ) : (
+          <Link to="/login" state={{ from: `/logs/${log.id}` }}>
+            로그인하고 수정/삭제하기
+          </Link>
+        )}
       </div>
       {deleteFailed && (
         <p className="error-text" role="alert">

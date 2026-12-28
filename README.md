@@ -26,13 +26,14 @@
 
 - React 19, Vite
 - React Router
-- Supabase (데이터베이스)
+- Supabase (데이터베이스, 로그인)
 - 순수 CSS
 - Vercel (배포)
 
 ## 주요 기능
 
 - 기록 등록, 목록/상세 조회, 수정, 삭제
+- 로그인과 로그아웃. 보기는 누구나, 쓰기/고치기/지우기는 로그인한 사람만
 - 과목별로 골라 보기
 - 화면이 바뀔 때 부드럽게 나타나는 효과
 - 필수값 검사와 에러 문구, 저장 중 표시
@@ -42,6 +43,8 @@
 ## 배포 사이트 동작 확인
 
 2026년 12월 28일에 배포 주소(https://study-log-three-nu.vercel.app)에서 직접 확인한 화면입니다. 모두 Supabase에 저장된 실제 데이터로 동작합니다.
+
+> 로그인 기능을 넣기 전에 찍은 화면이라 메뉴에 로그인이 보이지 않습니다. 지금은 로그인한 뒤에 등록/수정/삭제할 수 있고, 동작은 같습니다.
 
 | 확인한 기능 | 한 일 | 결과 |
 | --- | --- | --- |
@@ -87,6 +90,20 @@
 | --- | --- |
 | <img src="docs/screenshots/route-edit.png" alt="기록 수정 화면" width="400"> | <img src="docs/screenshots/route-not-found.png" alt="페이지를 찾을 수 없습니다 화면" width="400"> |
 
+| `/login` 로그인 |  |
+| --- | --- |
+| <img src="docs/screenshots/route-login.png" alt="로그인 화면" width="400"> |  |
+
+### 로그인과 보호 라우트 화면
+
+| 로그인 안 함: 수정/삭제 버튼이 없음 | 로그인 안 하고 새 기록을 누름: 로그인 화면으로 이동 |
+| --- | --- |
+| <img src="docs/screenshots/auth-detail-guest.png" alt="로그인하지 않은 기록 상세 화면" width="400"> | <img src="docs/screenshots/route-login.png" alt="보호 라우트가 보낸 로그인 화면" width="400"> |
+
+| 비밀번호가 틀림: 안내 문구 | 로그인 성공: 가려던 새 기록 화면으로 이동 |
+| --- | --- |
+| <img src="docs/screenshots/auth-login-failed.png" alt="이메일 또는 비밀번호가 맞지 않는다는 문구" width="400"> | <img src="docs/screenshots/auth-login-done.png" alt="로그인했어요 알림이 뜬 새 기록 화면" width="400"> |
+
 ### 삭제 확인 창
 
 삭제하기를 누르면 바로 지우지 않고 한 번 더 묻습니다. 취소를 누르면 기록이 그대로 남습니다.
@@ -129,14 +146,15 @@
 Node.js 20.19 이상(20.x) 또는 22.12 이상이 필요합니다.
 
 1. Supabase 프로젝트의 SQL Editor에서 `supabase/schema.sql`을 한 번 실행합니다.
-2. `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
+2. Supabase의 **Authentication → Users → Add user**에서 로그인할 계정을 만듭니다. **Auto confirm user**를 체크합니다. (회원가입 화면은 없습니다.)
+3. `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
 
    | 이름 | 값 |
    | --- | --- |
    | `VITE_SUPABASE_URL` | Supabase 프로젝트 주소 |
    | `VITE_SUPABASE_KEY` | Publishable key |
 
-3. 아래 명령을 실행하고 터미널에 나오는 주소로 접속합니다.
+4. 아래 명령을 실행하고 터미널에 나오는 주소로 접속합니다.
 
    ```bash
    npm install
@@ -147,14 +165,15 @@ Node.js 20.19 이상(20.x) 또는 22.12 이상이 필요합니다.
 
 ## 페이지
 
-| 주소 | 화면 |
-| --- | --- |
-| `/` | 홈 |
-| `/logs` | 기록 목록 |
-| `/logs/new` | 새 기록 |
-| `/logs/:id` | 기록 상세 |
-| `/logs/:id/edit` | 기록 수정 |
-| 그 외 | Not Found |
+| 주소 | 화면 | 로그인 |
+| --- | --- | --- |
+| `/` | 홈 | 필요 없음 |
+| `/login` | 로그인 | 필요 없음 |
+| `/logs` | 기록 목록 | 필요 없음 |
+| `/logs/:id` | 기록 상세 | 보기는 필요 없음, 삭제는 필요 |
+| `/logs/new` | 새 기록 | **필요 (보호 라우트)** |
+| `/logs/:id/edit` | 기록 수정 | **필요 (보호 라우트)** |
+| 그 외 | Not Found | 필요 없음 |
 
 ## 폴더 구조
 
@@ -165,6 +184,7 @@ src
 ├─ index.css               전체 스타일
 ├─ pages                   주소마다 하나씩 있는 화면
 │  ├─ HomePage.jsx
+│  ├─ LoginPage.jsx
 │  ├─ LogListPage.jsx
 │  ├─ LogNewPage.jsx
 │  ├─ LogDetailPage.jsx
@@ -175,14 +195,17 @@ src
 │  ├─ Button.jsx, Input.jsx, Card.jsx               기본 부품
 │  ├─ Loading.jsx, ErrorState.jsx, EmptyState.jsx   상태 화면
 │  ├─ LogList.jsx, LogCard.jsx, LogForm.jsx         기록 관련
+│  ├─ LoginForm.jsx, ProtectedRoute.jsx             로그인 폼, 로그인 확인
 │  └─ SubjectFilter.jsx, Toast.jsx                  과목 선택, 알림
 ├─ hooks                   상태를 다루는 커스텀 훅
 │  ├─ useLogs.js           기록 목록 조회
 │  ├─ useLogDetail.js      기록 하나 조회
+│  ├─ useAuth.jsx          로그인한 사용자(전역 상태)
 │  └─ useToast.jsx         알림(전역 상태)
 └─ lib                     화면이 없는 공통 코드
    ├─ supabase.js          Supabase 연결
    ├─ logsApi.js           조회/등록/수정/삭제 요청
+   ├─ authApi.js           로그인/로그아웃 요청
    ├─ validateLog.js       입력값 검사
    └─ format.js            시간과 날짜 표시
 ```
@@ -198,6 +221,7 @@ src
 | 저장하기 클릭 | `LogForm.jsx`의 `handleSubmit` | `submitting` | `Button.jsx`가 흐려지고 "저장 중..."이 된다 |
 | 저장 성공 | `LogNewPage.jsx`의 `showToast` → `useToast.jsx`의 `setToast` | `toast` | `Toast.jsx`에 "저장했어요."가 나타난다 |
 | 다시 시도 클릭 | `useLogs.js`의 `reload` | `reloadCount`, `loading` | `LogListPage.jsx`가 `Loading`을 거쳐 목록을 보여준다 |
+| 로그인 성공 | `useAuth.jsx`의 `setUser` | `user` | `Header.jsx`에 로그아웃이 나오고, 가려던 페이지로 이동한다 |
 
 ## Supabase를 고른 이유와 연동하면서 겪은 어려움
 
@@ -226,7 +250,7 @@ src
 | 주의할 점 | 처리한 방법 | 위치 |
 | --- | --- | --- |
 | Supabase는 요청이 실패해도 예외를 던지지 않고 `error`에 담아 준다 | `if (error) throw error`로 직접 던져 에러 화면이 나오게 했다 | `src/lib/logsApi.js` |
-| RLS를 켜면 규칙이 없는 동안 데이터를 읽거나 쓸 수 없다 | 연습용이라 누구나 쓸 수 있는 규칙을 추가했다 | `supabase/schema.sql` |
+| RLS를 켜면 규칙이 없는 동안 데이터를 읽거나 쓸 수 없다 | 보기는 누구나, 쓰기/고치기/지우기는 로그인한 사람만 되는 규칙을 추가했다 | `supabase/schema.sql` |
 | `.env`는 GitHub에 없어서 Vercel이 값을 모른다 | Vercel의 Environment Variables에 따로 등록했다 | Vercel 설정 |
 
 ## 만든 과정
@@ -237,6 +261,7 @@ src
 4. **쓰기, 고치기, 지우기**: 등록과 수정이 같은 `LogForm`을 쓰게 했습니다. 빈칸이 있으면 저장하지 않고, 삭제하기 전에는 한 번 더 물어봅니다.
 5. **골라 보기와 알림**: 과목별로 골라 보는 기능과, 저장/수정/삭제 뒤 3초 동안 나오는 알림을 만들었습니다.
 6. **배포하기**: GitHub에 코드를 올리고 Vercel로 배포했습니다. Vercel에는 환경변수를 따로 등록했습니다.
+7. **로그인 추가하기**: Supabase Auth로 로그인을 만들고, 새 기록과 수정 페이지를 보호 라우트로 바꿨습니다. 데이터베이스 규칙도 로그인한 사람만 쓸 수 있게 바꿨습니다.
 
 ## 핵심 개념 정리
 
@@ -251,15 +276,16 @@ src
 
 | 컴포넌트 | 하는 일 | 쓰는 곳 | 쓰이는 화면 |
 | --- | --- | --- | --- |
-| `Button` | `variant`에 따라 색이 달라지는 버튼 | `LogForm`, `ErrorState`, `LogDetailPage` | 새 기록, 수정, 상세, 에러 화면 |
-| `Input` | 이름표, 입력칸, 에러 문구 묶음 | `LogForm`에서 4번 | 새 기록, 수정 |
+| `Button` | `variant`에 따라 색이 달라지는 버튼 | `LogForm`, `LoginForm`, `ErrorState`, `LogDetailPage` | 새 기록, 수정, 로그인, 상세, 에러 화면 |
+| `Input` | 이름표, 입력칸, 에러 문구 묶음 | `LogForm`에서 4번, `LoginForm`에서 2번 | 새 기록, 수정, 로그인 |
 | `Card` | 흰 상자 | `LogCard`, `LogDetailPage` | 목록, 상세 |
-| `Loading` | 로딩 표시 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 목록, 상세, 수정 |
+| `Loading` | 로딩 표시 | `LogListPage`, `LogDetailPage`, `LogEditPage`, `LoginPage`, `ProtectedRoute` | 목록, 상세, 수정, 로그인 확인 중 |
 | `ErrorState` | 실패 문구와 다시 시도 버튼 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 목록, 상세, 수정 |
 | `EmptyState` | 데이터가 없을 때 문구 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 목록, 상세, 수정 |
 | `LogList` | 기록 배열을 카드 목록으로 표시 | `LogListPage` | 목록 |
 | `LogCard` | 기록 하나를 카드로 표시 | `LogList`에서 기록 수만큼 | 목록 |
 | `LogForm` | 입력 폼 | `LogNewPage`, `LogEditPage` | 새 기록, 수정 |
+| `LoginForm` | 이메일과 비밀번호 입력 폼 | `LoginPage` | 로그인 |
 | `SubjectFilter` | 과목 선택 상자 | `LogListPage` | 목록 |
 | `Toast` | 잠깐 나타나는 알림 | `ToastProvider` | 모든 화면 |
 
@@ -282,7 +308,7 @@ src
 | **`LogListPage` (선택)** | 둘의 가장 가까운 부모라서 양쪽에 모두 전달할 수 있다 |
 | Context (전역) | 동작은 하지만 다른 페이지는 쓰지 않는 값이라 필요 이상으로 넓다 |
 
-같은 기준으로 입력값(`values`)은 폼만 쓰므로 `LogForm`에, 알림(`toast`)은 여러 페이지가 쓰므로 Context에 두었습니다.
+같은 기준으로 입력값(`values`)은 폼만 쓰므로 `LogForm`에, 알림(`toast`)과 로그인한 사용자(`user`)는 여러 곳에서 쓰므로 Context에 두었습니다.
 
 ### useEffect는 언제 실행되나
 
@@ -364,14 +390,41 @@ fetchLogs()
 | --- | --- |
 | `useLogs()` | `LogListPage.jsx` |
 | `useLogDetail(id)` | `LogDetailPage.jsx`, `LogEditPage.jsx` |
-| `useToast()` | `LogNewPage.jsx`, `LogEditPage.jsx`, `LogDetailPage.jsx` |
+| `useToast()` | `LogNewPage.jsx`, `LogEditPage.jsx`, `LogDetailPage.jsx`, `LoginPage.jsx`, `Header.jsx` |
+| `useAuth()` | `ProtectedRoute.jsx`, `Header.jsx`, `LoginPage.jsx`, `LogDetailPage.jsx` |
 
 - **장점**: `useLogDetail` 하나를 상세와 수정 화면이 함께 씁니다. 페이지 코드가 짧아지고, 요청 방법이 바뀌어도 페이지는 그대로입니다.
 - **단점**: 파일이 늘어나서 흐름을 보려면 페이지와 훅을 오가야 합니다. 한 곳에서만 쓰는 아주 짧은 코드라면 나누지 않는 편이 더 읽기 쉽습니다.
 
+### 로그인과 보호 라우트
+
+**로그인 흐름**
+
+1. `LoginForm`에 이메일과 비밀번호를 쓰고 로그인을 누릅니다.
+2. `signIn()`이 Supabase Auth에 확인을 요청합니다. 틀리면 폼에 안내 문구가 나옵니다.
+3. 맞으면 Supabase가 로그인 상태가 바뀌었다고 알려주고, `AuthProvider`가 `user`를 바꿉니다.
+4. `user`가 바뀌어 화면이 다시 그려집니다. 메뉴에 로그아웃이 나오고 가려던 페이지로 이동합니다.
+
+**보호 라우트**: `App.jsx`에서 새 기록과 수정 페이지를 `ProtectedRoute`로 감쌌습니다.
+
+```jsx
+// src/components/ProtectedRoute.jsx
+if (loading) return <Loading message="로그인 상태를 확인하는 중입니다..." />
+if (!user) return <Navigate to="/login" replace state={{ from: pathname }} />
+return <Outlet />
+```
+
+| 상태 | 화면 |
+| --- | --- |
+| 로그인했는지 확인하는 중 | `Loading`. 이 단계가 없으면 로그인한 사람도 새로고침할 때 로그인 화면으로 밀려난다 |
+| 로그인하지 않음 | 로그인 화면으로 이동. 가려던 주소를 `from`에 기억한다 |
+| 로그인함 | 원래 페이지 |
+
+**두 겹으로 막은 이유**: 화면만 막으면 주소와 공개 키를 아는 사람이 데이터베이스에 직접 요청할 수 있습니다. 그래서 Supabase의 RLS로도 로그인하지 않은 사람의 등록/수정/삭제를 막았습니다. 화면의 보호 라우트는 안내이고, 실제 자물쇠는 RLS입니다.
+
 ### 기능 하나가 동작하는 순서 (새 기록 저장)
 
-1. **라우팅**: `/logs/new`에 들어가면 `LogNewPage`가 나옵니다.
+1. **라우팅**: 로그인하고 `/logs/new`에 들어가면 `LogNewPage`가 나옵니다.
 2. **컴포넌트**: 페이지가 `LogForm`을 보여줍니다.
 3. **상태**: 입력한 글자가 `values`에 저장됩니다.
 4. **이벤트**: 저장하기를 누르면 빈칸을 검사하고 Supabase에 저장합니다. 그동안 버튼은 "저장 중..."으로 바뀝니다.
@@ -391,7 +444,7 @@ fetchLogs()
 2. **라우팅**: 주소가 `/logs/4`로 바뀌고 `LogDetailPage`가 나옵니다. `useParams()`로 `id`를 읽습니다.
 3. **상태**: `useLogDetail(id)`가 기록을 요청합니다. `loading`이 `true`에서 `false`로 바뀝니다.
 4. **렌더링**: `Loading`이 사라지고 기록 내용이 나옵니다.
-5. **삭제**: 삭제하기를 누르고 확인하면 `deleting`이 `true`가 되어 버튼이 "삭제 중..."으로 바뀝니다. 성공하면 `/logs`로 이동하고 목록을 새로 불러옵니다.
+5. **삭제**: 로그인한 상태에서 삭제하기를 누르고 확인하면 `deleting`이 `true`가 되어 버튼이 "삭제 중..."으로 바뀝니다. 성공하면 `/logs`로 이동하고 목록을 새로 불러옵니다.
 
 ## 미션 체크리스트
 
@@ -402,13 +455,13 @@ fetchLogs()
 - [x] 서비스 주제: 공부 기록 하나만 다루는 CRUD
 
 ### 기능 2. 라우팅
-- [x] 5개 이상의 라우트 동작 (`/`, `/logs`, `/logs/new`, `/logs/:id`, `/logs/:id/edit`)
+- [x] 5개 이상의 라우트 동작 (`/`, `/login`, `/logs`, `/logs/new`, `/logs/:id`, `/logs/:id/edit`)
 - [x] 목록과 상세 라우트 포함
 - [x] 잘못된 주소에서 Not Found 페이지 표시 (`path="*"`)
 - [x] 메뉴에서 주요 라우트로 이동 (`Header.jsx`)
 
 ### 기능 3. 컴포넌트 설계
-- [x] prop을 받는 재사용 컴포넌트 8개 이상 (11개: [컴포넌트 표](#컴포넌트가-왜-필요한가))
+- [x] prop을 받는 재사용 컴포넌트 8개 이상 (12개: [컴포넌트 표](#컴포넌트가-왜-필요한가))
 - [x] 페이지 컴포넌트와 UI 컴포넌트 분리
 - [x] 로딩/에러/빈 상태를 공통 컴포넌트로 통일
 
@@ -448,9 +501,9 @@ fetchLogs()
 - [x] API Key가 들어간 코드를 GitHub에 올리지 않음
 
 ### 보너스 과제 (선택)
-- [x] 전역 상태: 알림을 Context로 관리 (`useToast.jsx`)
-- [x] 성능 최적화: `showToast`에 `useCallback` 적용. 알림이 뜨고 사라질 때 알림을 쓰는 페이지까지 다시 그리지 않음
-- [ ] 인증: 로그인과 보호 라우트
+- [x] 전역 상태: 알림과 로그인한 사용자를 Context로 관리 (`useToast.jsx`, `useAuth.jsx`)
+- [x] 성능 최적화: `showToast`에 `useCallback` 적용. 알림이 뜨고 사라질 때 알림을 쓰는 페이지까지 다시 그리지 않음. `AuthProvider`에는 `useMemo` 적용
+- [x] 인증: Supabase Auth 로그인과 보호 라우트 ([로그인과 보호 라우트](#로그인과-보호-라우트))
 
 ## 평가 보완 내역
 
@@ -458,7 +511,7 @@ fetchLogs()
 
 | 항목 | 부족했던 점 | 보완한 내용 | 바로 가기 |
 | --- | --- | --- | --- |
-| #1 | 라우트별 실제 전환 화면이 없음 | 주소 6개의 화면 캡처를 추가 | [주소별 화면](#주소별-화면) |
+| #1 | 라우트별 실제 전환 화면이 없음 | 주소 7개의 화면 캡처를 추가 | [주소별 화면](#주소별-화면) |
 | #2 | 삭제 확인과 갱신 흐름의 화면이 없음 | 등록/수정/삭제 결과와 삭제 확인 창 캡처를 추가 | [배포 사이트 동작 확인](#배포-사이트-동작-확인)<br>[삭제 확인 창](#삭제-확인-창) |
 | #3 | 상태별 UI 변화 캡처가 없음 | 로딩/에러/빈/성공 화면을 나란히 비교 | [로딩/에러/빈/성공 상태 비교](#로딩에러빈성공-상태-비교) |
 | #4 | 검증 실패 화면 예시가 없음 | 에러 문구, 저장 중, 저장 실패 캡처와 검사 규칙 표를 추가 | [입력 폼의 상태 비교](#입력-폼의-상태-비교) |
@@ -477,7 +530,8 @@ fetchLogs()
 
 ## 참고
 
-로그인 기능이 없는 연습용 앱이라 누구나 기록을 읽고 쓸 수 있습니다. 개인정보는 저장하지 않습니다.
+- 기록은 누구나 볼 수 있으므로 개인정보는 저장하지 않습니다.
+- 회원가입 화면은 없습니다. 로그인한 사람은 모든 기록을 고치고 지울 수 있습니다.
 
 ---
 
@@ -698,6 +752,16 @@ showToast('저장했어요.')
 
 `ToastProvider`가 앱 전체를 감싸고 있어서 어느 페이지에서든 이렇게 알림을 띄울 수 있어요. 알림은 `setTimeout`으로 3초 뒤에 지워요.
 
+#### 로그인한 사용자도 전역 상태예요
+
+메뉴, 상세 화면, 보호 라우트가 모두 "지금 누가 로그인했지?"를 알아야 해요. 그래서 `AuthProvider`가 `user`를 기억하고 `useAuth()`로 꺼내 써요.
+
+도서관으로 치면 **로그인은 회원증 확인**, **보호 라우트는 회원 전용 방**이에요. 회원증 없이 방에 들어가려고 하면 `ProtectedRoute`가 로그인 화면으로 안내하고, 로그인하면 가려던 방으로 다시 보내줘요.
+
+🧪 **직접 해보기**: 로그아웃하고 새 기록을 눌러 보세요. 로그인하면 새 기록 화면으로 바로 가요.
+
+#### 무엇을 Context에 넣을까?
+
 모든 값을 Context에 넣지는 않았어요. 고른 과목처럼 한 페이지만 쓰는 값은 그 페이지의 state로 충분해요.
 
 ---
@@ -733,7 +797,7 @@ showToast('저장했어요.')
 | Publishable key (`sb_publishable_`) | 됩니다. 브라우저에서 쓰라고 만든 공개용 키예요 |
 | Secret key (`sb_secret_`) | **안 됩니다.** 모든 데이터를 마음대로 다룰 수 있는 키예요 |
 
-**RLS**는 표마다 누가 읽고 쓸 수 있는지 정하는 규칙이에요. 이 앱은 로그인이 없어서 모두에게 열어 두었어요. 실제 서비스라면 로그인한 사람이 자기 글만 고치게 해야 해요.
+**RLS**는 표마다 누가 읽고 쓸 수 있는지 정하는 규칙이에요. 이 앱은 **보기는 누구나**, **쓰기/고치기/지우기는 로그인한 사람만** 되게 했어요. 여러 명이 쓰는 실제 서비스라면 자기 글만 고치게 하는 규칙도 필요해요.
 
 ---
 
@@ -818,4 +882,12 @@ state는 컴포넌트가 기억하고 바꾸는 값이고, props는 부모에게
 새 기록 저장으로 설명하면, `/logs/new` 주소로 가면(라우팅) `LogNewPage`가 `LogForm`을 보여줘요(컴포넌트). 글자를 치면 `values`에 저장되고(상태), 저장하기를 누르면 검사하고 Supabase로 보내요(이벤트). 성공하면 알림이 뜨고 상세 화면이 나와요(렌더링).
 
 📍 내 코드: `App.jsx` → `LogNewPage.jsx` → `LogForm.jsx` → `logsApi.js`
+</details>
+
+<details>
+<summary><b>Q6. 로그인하지 않은 사람은 어떻게 막았나요?</b></summary>
+
+두 겹으로 막았어요. 화면에서는 `ProtectedRoute`가 `user`가 없으면 로그인 화면으로 보내요. 데이터베이스에서는 RLS 규칙이 로그인하지 않은 사람의 등록/수정/삭제를 거절해요. 화면만 막으면 데이터베이스에 직접 요청하는 것은 못 막기 때문이에요.
+
+📍 내 코드: `ProtectedRoute.jsx`, `useAuth.jsx`, `supabase/schema.sql`
 </details>
