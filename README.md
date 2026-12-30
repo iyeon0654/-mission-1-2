@@ -210,13 +210,13 @@ src
 ├─ main.jsx                앱의 시작점
 ├─ index.css               전체 스타일
 ├─ pages                   주소마다 하나씩 있는 화면
-│  ├─ HomePage.jsx
-│  ├─ LoginPage.jsx
-│  ├─ LogListPage.jsx
-│  ├─ LogNewPage.jsx
-│  ├─ LogDetailPage.jsx
-│  ├─ LogEditPage.jsx
-│  └─ NotFoundPage.jsx
+│  ├─ HomePage.jsx         홈: 사이트 소개
+│  ├─ LoginPage.jsx        로그인
+│  ├─ LogListPage.jsx      기록 목록
+│  ├─ LogNewPage.jsx       새 기록 쓰기 (로그인 필요)
+│  ├─ LogDetailPage.jsx    기록 하나 자세히 보기, 삭제
+│  ├─ LogEditPage.jsx      기록 고치기 (로그인 필요)
+│  └─ NotFoundPage.jsx     없는 주소 안내
 ├─ components              여러 화면에서 쓰는 화면 조각
 │  ├─ Layout.jsx, Header.jsx                        공통 틀
 │  ├─ Button.jsx, Input.jsx, Card.jsx               기본 부품
