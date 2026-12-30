@@ -4,34 +4,54 @@
 블로그처럼 **기록은 누구나 볼 수 있고, 쓰기/고치기/지우기는 로그인한 사람만** 할 수 있습니다.
 
 - 배포 주소: https://study-log-three-nu.vercel.app
+- 소스 코드: https://github.com/iyeon0654/-mission-1-2
 
 ## 목차
 
-1. [기술 스택](#기술-스택)
-2. [주요 기능](#주요-기능)
-3. [배포 사이트 동작 확인](#배포-사이트-동작-확인)
-4. [화면별 캡처](#화면별-캡처)
-5. [실행 방법](#실행-방법)
-6. [페이지](#페이지)
-7. [폴더 구조](#폴더-구조)
-8. [데이터 흐름](#데이터-흐름)
-9. [Supabase를 고른 이유와 연동하면서 겪은 어려움](#supabase를-고른-이유와-연동하면서-겪은-어려움)
-10. [만든 과정](#만든-과정)
-11. [핵심 개념 정리](#핵심-개념-정리)
-12. [미션 체크리스트](#미션-체크리스트)
-13. [평가 보완 내역](#평가-보완-내역)
-14. [참고](#참고)
-15. [공부 노트](#공부-노트) 📚 이 프로젝트에서 배운 내용 정리
+**미션 글과 같은 순서**
 
-## 기술 스택
+1. [프로젝트 소개](#1-프로젝트-소개)
+2. [최종 결과물](#2-최종-결과물)
+3. [과제 목표](#3-과제-목표)
+   - [컴포넌트가 왜 필요한가](#컴포넌트가-왜-필요한가)
+   - [props와 state의 차이](#props와-state의-차이)
+   - [useEffect는 언제 실행되나](#useeffect는-언제-실행되나)
+   - [로딩/성공/실패/빈 상태 처리](#로딩성공실패빈-상태-처리)
+   - [기능 하나가 동작하는 순서 (새 기록 저장)](#기능-하나가-동작하는-순서-새-기록-저장)
+4. [기능 요구 사항](#4-기능-요구-사항)
+   - [4-1. 프로젝트 기본 구성](#4-1-프로젝트-기본-구성)
+   - [4-2. 라우팅](#4-2-라우팅)
+   - [4-3. 컴포넌트 설계](#4-3-컴포넌트-설계)
+   - [4-4. 상태 관리](#4-4-상태-관리)
+   - [4-5. CRUD](#4-5-crud)
+   - [4-6. 폼 UX](#4-6-폼-ux)
+   - [4-7. 이벤트와 렌더링](#4-7-이벤트와-렌더링)
+   - [4-8. 배포](#4-8-배포)
+5. [보너스 과제](#5-보너스-과제)
+   - [5-1. 전역 상태](#5-1-전역-상태)
+   - [5-2. 성능 최적화](#5-2-성능-최적화)
+   - [5-3. 로그인과 보호 라우트](#5-3-로그인과-보호-라우트)
+6. [개발 환경](#6-개발-환경)
+   - [기술 스택](#기술-스택)
+   - [실행 방법](#실행-방법)
+7. [제약 사항](#7-제약-사항)
+   - [Supabase를 고른 이유](#supabase를-고른-이유)
+   - [실제로 겪은 어려움](#실제로-겪은-어려움)
+8. [결과 예시 확인](#8-결과-예시-확인)
 
-- React 19, Vite
-- React Router
-- Supabase (데이터베이스, 로그인)
-- 순수 CSS
-- Vercel (배포)
+**정리와 기록**
 
-## 주요 기능
+9. [미션 체크리스트](#9-미션-체크리스트)
+10. [만든 과정](#10-만든-과정)
+11. [평가 보완 내역](#11-평가-보완-내역)
+12. [참고](#12-참고)
+13. [공부 노트](#13-공부-노트) 📚 이 프로젝트에서 배운 내용 정리
+
+## 1. 프로젝트 소개
+
+미션 "버튼 누르면 화면이 스르륵 바뀌는 요즘 웹사이트 만들기"의 결과물입니다. 메뉴나 버튼을 누르면 페이지 전체를 새로 불러오지 않고 필요한 부분만 바뀝니다.
+
+**주요 기능**
 
 - 기록 등록, 목록/상세 조회, 수정, 삭제
 - 로그인과 로그아웃. 보기는 누구나, 쓰기/고치기/지우기는 로그인한 사람만
@@ -41,167 +61,153 @@
 - 로딩/에러/빈 상태를 공통 컴포넌트로 표시
 - 저장, 수정, 삭제, 로그인, 로그아웃 후 알림 (Context로 관리하는 전역 상태)
 
-## 배포 사이트 동작 확인
+## 2. 최종 결과물
 
-모두 Supabase에 저장된 실제 데이터로 확인했습니다.
+미션에서 요구한 다섯 가지와 만든 것을 짝지었습니다.
 
-| 확인 기준 | 1차: CRUD 확인 | 2차: 로그인 추가 후 확인 |
+| 미션의 요구 | 만든 것 | 자세히 보기 |
 | --- | --- | --- |
-| 날짜 | 2026년 12월 28일 오후 3시 30분쯤 | 2026년 12월 28일 오후 5시 30분쯤 |
-| 주소 | https://study-log-three-nu.vercel.app | 같음 |
-| 환경 | Windows PC, Chromium 계열 브라우저, 화면 크기 800×800 (목록 캡처는 Edge) | Windows PC, 웹 브라우저 |
-| 결과 | 목록/등록/상세/수정/삭제 모두 동작 | 로그인하지 않으면 보기만 되고 등록/수정/삭제는 거절됨(401). 로그인하면 모두 동작 |
+| 1. 라우팅이 있는 SPA (5개 이상) | 화면 6개와 Not Found 페이지 | [4-2. 라우팅](#4-2-라우팅) |
+| 2. 핵심 데이터 CRUD, 목록과 상세 페이지 | 공부 기록 등록/조회/수정/삭제 | [4-5. CRUD](#4-5-crud) |
+| 3. 폼 검증, 에러 표시, 제출 중 상태 | 칸마다 에러 문구, "저장 중..." 버튼 | [4-6. 폼 UX](#4-6-폼-ux) |
+| 4. 로딩/에러/빈 상태, 상태 분리 | 공통 컴포넌트 3개와 커스텀 훅 | [4-4. 상태 관리](#4-4-상태-관리) |
+| 5. 배포 URL, 소스 코드 링크, README | [배포 사이트](https://study-log-three-nu.vercel.app), [GitHub 저장소](https://github.com/iyeon0654/-mission-1-2), 이 README | [4-8. 배포](#4-8-배포), [6. 개발 환경](#6-개발-환경) |
 
-**CRUD가 동작하는 순서** (아래 캡처는 1차 확인 화면이라 메뉴에 로그인이 없고, 사이트 이름도 바꾸기 전인 "공부 기록장"입니다)
+## 3. 과제 목표
 
-| 기능 | 한 일 | 요청 | 성공한 뒤 이동 | 화면 결과 |
-| --- | --- | --- | --- | --- |
-| 목록 조회 | `/logs`에 접속 | `fetchLogs` | 없음 | 기록이 카드로 나옴 |
-| 상세 조회 | 카드 제목 클릭 | `fetchLog` | 없음 | 주소의 `id`에 맞는 기록이 나옴 |
-| 등록 | 새 기록을 쓰고 저장하기 | `createLog` | 상세 화면 | "저장했어요." |
-| 수정 | 제목을 바꾸고 수정 완료 | `updateLog` | 상세 화면 | "수정했어요."와 바뀐 제목 |
-| 삭제 | 삭제하기 → 확인 | `deleteLog` | 목록 화면 | "삭제했어요."와 새로 불러온 목록 |
+미션을 마친 뒤 설명할 수 있어야 하는 다섯 가지입니다.
 
-**목록 조회** (주소창에 배포 주소가 보입니다)
+### 컴포넌트가 왜 필요한가
 
-<img src="docs/screenshots/deploy-list.png" alt="배포 주소에서 연 기록 목록" width="800">
+컴포넌트는 레고 블록처럼 여러 번 쓰는 화면 조각입니다. 한 번 만들어 두면 여러 화면에서 쓰고, 고칠 때도 한 곳만 고치면 됩니다.
 
-| 등록: 입력 | 등록 결과: 상세 화면과 알림 |
-| --- | --- |
-| <img src="docs/screenshots/deploy-create-form.png" alt="배포 사이트에서 새 기록을 입력한 화면" width="400"> | <img src="docs/screenshots/deploy-create-done.png" alt="저장했어요 알림이 뜬 상세 화면" width="400"> |
+나눈 기준은 두 가지입니다.
 
-| 수정: 제목 바꾸기 | 수정 결과: 바뀐 제목과 알림 |
-| --- | --- |
-| <img src="docs/screenshots/deploy-update-form.png" alt="배포 사이트에서 제목을 고치는 화면" width="400"> | <img src="docs/screenshots/deploy-update-done.png" alt="수정했어요 알림이 뜬 상세 화면" width="400"> |
+- 주소마다 하나씩 있는 화면은 `pages`에 둡니다.
+- 여러 곳에서 다시 쓰거나 역할이 하나로 분명한 조각은 `components`에 둡니다.
 
-| 삭제 결과: 목록에서 사라짐 |  |
-| --- | --- |
-| <img src="docs/screenshots/deploy-delete-done.png" alt="삭제했어요 알림이 뜬 기록 목록" width="400"> |  |
+역할별로는 이렇게 나눴습니다.
 
-## 화면별 캡처
+| 역할 | 컴포넌트 | 나눈 기준 |
+| --- | --- | --- |
+| 기본 부품 | `Button`, `Input`, `Card` | 모양을 통일한다 |
+| 상태 화면 | `Loading`, `ErrorState`, `EmptyState` | 안내 문구를 통일한다 |
+| 목록 표시 | `LogList`, `LogCard` | 늘어놓는 일과 하나를 그리는 일을 나눈다 |
+| 입력 폼 | `LogForm`, `LoginForm` | 입력과 검사를 한곳에 모은다 |
+| 조작 | `SubjectFilter` | 고른 값만 페이지에 알려준다 |
+| 알림 | `Toast` | 받은 문구만 보여준다 |
 
-아래는 같은 코드를 로컬에서 실행하고 테스트용 응답을 넣어 찍은 화면입니다. 로딩이나 에러는 배포 사이트에서 일부러 만들기 어려워 이 방법을 썼습니다.
+컴포넌트마다 쓰는 곳과 다시 쓰는 이유는 [4-3. 컴포넌트 설계](#4-3-컴포넌트-설계)에 정리했습니다.
 
-### 주소별 화면
+### props와 state의 차이
 
-| `/` 홈 | `/logs` 기록 목록 |
-| --- | --- |
-| <img src="docs/screenshots/route-home.png" alt="홈 화면" width="400"> | <img src="docs/screenshots/route-list.png" alt="기록 목록 화면" width="400"> |
+- **state**: 컴포넌트가 기억하는 값입니다. 바뀌면 화면이 다시 그려집니다.
+- **props**: 부모가 자식에게 건네주는 값입니다. 자식은 읽기만 합니다.
 
-| `/logs/new` 새 기록 | `/logs/:id` 기록 상세 |
-| --- | --- |
-| <img src="docs/screenshots/route-new.png" alt="새 기록 화면" width="400"> | <img src="docs/screenshots/route-detail.png" alt="기록 상세 화면" width="400"> |
+예를 들어 고른 과목(`subject`)은 `LogListPage`의 state입니다. 과목 상자와 목록이 둘 다 이 값의 영향을 받기 때문에, 둘의 부모인 페이지에 두었습니다.
 
-| `/logs/:id/edit` 기록 수정 | 없는 주소(`/abc`) |
-| --- | --- |
-| <img src="docs/screenshots/route-edit.png" alt="기록 수정 화면" width="400"> | <img src="docs/screenshots/route-not-found.png" alt="페이지를 찾을 수 없습니다 화면" width="400"> |
+- 아래로: 페이지가 `SubjectFilter`에 현재 과목을, `LogList`에 보여줄 기록을 props로 내려줍니다.
+- 위로: `SubjectFilter`에서 과목을 고르면 props로 받은 `onChange` 함수로 페이지에 알려줍니다.
 
-| `/login` 로그인 |  |
-| --- | --- |
-| <img src="docs/screenshots/route-login.png" alt="로그인 화면" width="400"> |  |
+**state를 두는 기준은 하나입니다. 그 값을 함께 쓰는 곳들의 가장 가까운 부모에 둡니다.**
 
-### 로그인과 보호 라우트 화면
-
-| 로그인 안 함: 수정/삭제 버튼이 없음 | 로그인 안 하고 새 기록을 누름: 로그인 화면으로 이동 |
-| --- | --- |
-| <img src="docs/screenshots/auth-detail-guest.png" alt="로그인하지 않은 기록 상세 화면" width="400"> | <img src="docs/screenshots/route-login.png" alt="보호 라우트가 보낸 로그인 화면" width="400"> |
-
-| 비밀번호가 틀림: 안내 문구 | 로그인 성공: 가려던 새 기록 화면으로 이동 |
-| --- | --- |
-| <img src="docs/screenshots/auth-login-failed.png" alt="이메일 또는 비밀번호가 맞지 않는다는 문구" width="400"> | <img src="docs/screenshots/auth-login-done.png" alt="로그인했어요 알림이 뜬 새 기록 화면" width="400"> |
-
-### 삭제 확인 창
-
-삭제하기를 누르면 바로 지우지 않고 한 번 더 묻습니다. 취소를 누르면 기록이 그대로 남습니다.
-
-<img src="docs/screenshots/delete-confirm.png" alt="이 기록을 삭제할까요? 되돌릴 수 없습니다. 라고 묻는 확인 창" width="600">
-
-### 로딩/에러/빈/성공 상태 비교
-
-같은 목록 화면이 상태에 따라 이렇게 바뀝니다.
-
-| 로딩: `Loading` | 에러: `ErrorState` |
-| --- | --- |
-| <img src="docs/screenshots/state-loading.png" alt="불러오는 중 스피너" width="400"> | <img src="docs/screenshots/state-error.png" alt="요청 실패 문구와 다시 시도 버튼" width="400"> |
-
-| 빈 상태: `EmptyState` | 성공: `LogList` |
-| --- | --- |
-| <img src="docs/screenshots/state-empty.png" alt="표시할 데이터가 없다는 문구" width="400"> | <img src="docs/screenshots/route-list.png" alt="기록 카드 목록" width="400"> |
-
-### 입력 폼의 상태 비교
-
-| 빈칸으로 저장: 칸마다 에러 문구 | 저장 중: 버튼이 흐려지고 "저장 중..." |
-| --- | --- |
-| <img src="docs/screenshots/form-error.png" alt="빈칸마다 에러 문구가 나온 폼" width="400"> | <img src="docs/screenshots/form-submitting.png" alt="저장 중 표시와 비활성화된 버튼" width="400"> |
-
-| 저장 실패: 버튼 위에 안내 | 과목 고르기: 목록이 걸러짐 |
-| --- | --- |
-| <img src="docs/screenshots/form-failed.png" alt="저장하지 못했다는 문구" width="400"> | <img src="docs/screenshots/filter.png" alt="영어 기록만 남은 목록" width="400"> |
-
-**저장에 실패했을 때 다시 시도하는 순서** (`LogForm.jsx`의 `handleSubmit`)
-
-| 순서 | `submitting` | `submitFailed` | 화면 |
+| 두는 곳 | 파일 | state | 여기에 둔 이유 |
 | --- | --- | --- | --- |
-| 1. 저장하기 클릭 | `true` | `false` | 버튼이 "저장 중..."이 되고 눌리지 않음 |
-| 2. 요청 실패 | `false` | `true` | 안내 문구가 나오고 버튼이 다시 눌림. **쓴 글은 그대로 남음** |
-| 3. 다시 저장하기 클릭 | `true` | `false` | 안내 문구가 사라지고 다시 요청 |
-| 4. 요청 성공 | - | - | 알림이 나오고 상세 화면으로 이동 |
+| 컴포넌트 | `LogForm.jsx` | `values`, `errors`, `submitting`, `submitFailed` | 폼 안에서만 쓴다 |
+| 페이지 | `LogListPage.jsx` | `subject` | 과목 상자와 목록이 함께 쓴다 |
+| 페이지 | `LogDetailPage.jsx` | `deleting`, `deleteFailed` | 상세 화면의 삭제에만 쓴다 |
+| 커스텀 훅 | `useLogs.js`, `useLogDetail.js` | `logs` 또는 `log`, `loading`, `error` | 훅을 부른 페이지가 받아서 쓴다 |
+| Context | `useToast.jsx`, `useAuth.jsx` | `toast`, `user` | 여러 페이지가 함께 쓴다 |
 
-검사 규칙은 `src/lib/validateLog.js`에 있습니다.
+`subject`를 다른 곳에 두면 문제가 생깁니다. `SubjectFilter`에 두면 목록이 값을 몰라서 걸러낼 수 없고, Context에 두면 다른 페이지는 쓰지 않는 값까지 전역이 됩니다.
 
-| 잘못 입력한 경우 | 나오는 문구 |
-| --- | --- |
-| 과목이 비어 있음 | 과목을 입력해 주세요. |
-| 제목이 비어 있음 | 제목을 입력해 주세요. |
-| 내용이 비어 있음 | 배운 내용을 입력해 주세요. |
-| 시간이 비었거나 1~1440의 정수가 아님 | 공부 시간은 1~1440 사이의 숫자로 입력해 주세요. |
+### useEffect는 언제 실행되나
 
-## 실행 방법
+`useEffect`는 화면이 그려진 뒤에 실행됩니다. 이 앱에서는 데이터를 요청할 때, 로그인 상태를 지켜볼 때, 알림을 3초 뒤에 지울 때 씁니다.
 
-Node.js 20.19 이상(20.x) 또는 22.12 이상이 필요합니다.
+다시 실행되는 때는 의존성 배열이 정합니다.
 
-1. Supabase 프로젝트의 SQL Editor에서 `supabase/schema.sql`을 한 번 실행합니다.
-2. Supabase의 **Authentication → Users → Add user**에서 로그인할 계정을 만듭니다. **Auto confirm user**를 체크합니다. (회원가입 화면은 없습니다.)
-3. `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
+| 배열 | 실행되는 때 | 쓰는 곳 |
+| --- | --- | --- |
+| `[]` | 처음 한 번 | `useAuth`: 로그인 상태 지켜보기 |
+| `[reloadCount]` | 처음 + 다시 시도 | `useLogs`: 목록 요청 |
+| `[id, reloadCount]` | 처음 + 다른 기록으로 이동 + 다시 시도 | `useLogDetail`: 기록 하나 요청 |
+| `[toast]` | 처음 + 알림이 바뀔 때 | `useToast`: 3초 뒤 알림 지우기 |
+| 배열 없음 | 화면이 그려질 때마다 (**위험**) | 쓰지 않음 |
 
-   | 이름 | 값 |
-   | --- | --- |
-   | `VITE_SUPABASE_URL` | Supabase 프로젝트 주소 |
-   | `VITE_SUPABASE_KEY` | Publishable key |
+**배열을 빼면 위험한 이유**: 데이터를 받아 `setLogs`를 부르면 화면이 다시 그려지고, 그러면 `useEffect`가 또 실행됩니다. **요청 → 상태 변경 → 렌더링 → 요청**이 끝없이 반복되어 화면이 계속 깜빡이고 서버에 요청이 쌓입니다.
 
-4. 아래 명령을 실행하고 터미널에 나오는 주소로 접속합니다.
+"다시 시도"는 `reloadCount`를 1 늘립니다. 값이 바뀌었으니 `useEffect`가 다시 실행되고 데이터를 새로 요청합니다.
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+### 로딩/성공/실패/빈 상태 처리
 
-배포할 때는 Vercel의 Environment Variables에 위의 두 값을 등록합니다.
+상태 하나에 화면 하나가 대응합니다. 위에서부터 순서대로 확인합니다.
 
-## 페이지
+| 상태 | 코드의 조건 | 화면 |
+| --- | --- | --- |
+| 로딩 | `loading` | `Loading` |
+| 실패 | `error` | `ErrorState` |
+| 빈 상태 | `logs.length === 0` 또는 `!log` | `EmptyState` |
+| 성공 | 위에 해당하지 않음 | `LogList`, 기록 내용, `LogForm` |
 
-| 주소 | 화면 | 로그인 | 화면 예시 |
+바뀌는 순서는 **로딩 → (실패, 빈 상태, 성공 중 하나)** 입니다. 목록 화면에서는 `useLogs.js`가 상태를 바꾸고 `LogListPage.jsx`가 화면을 고릅니다.
+
+| 순서 | `useLogs.js`의 코드 | 바뀐 상태 | 화면 |
 | --- | --- | --- | --- |
-| `/` | 홈 | 필요 없음 | 사이트 소개와 목록으로 가는 링크 |
-| `/login` | 로그인 | 필요 없음 | 이메일과 비밀번호 입력칸 |
-| `/logs` | 기록 목록 | 필요 없음 | 과목 선택 상자와 기록 카드 |
-| `/logs/:id` | 기록 상세 | 보기는 필요 없음 | 과목, 제목, 시간, 배운 내용. 로그인하면 수정/삭제 버튼 |
-| `/logs/new` | 새 기록 | **필요** | 빈 입력 폼과 저장하기 버튼 |
-| `/logs/:id/edit` | 기록 수정 | **필요** | 기존 내용이 채워진 폼과 수정 완료 버튼 |
-| 그 외 | Not Found | 필요 없음 | "페이지를 찾을 수 없습니다"와 홈으로 가는 링크 |
+| 1. 요청 시작 | `setLoading(true)`, `setError(null)` | `loading`: `true` | `Loading` |
+| 2. 성공하면 | `setLogs(data)` → `setLoading(false)` | `logs`: 받은 기록 | `LogList`. 기록이 0개면 `EmptyState` |
+| 2. 실패하면 | `setError(err)` → `setLoading(false)` | `error`: 오류 내용 | `ErrorState` |
+| 3. 다시 시도 | `setReloadCount((count) => count + 1)` | `reloadCount`: 1 늘어남 | 1번으로 돌아가 `Loading` |
 
-보호 라우트 이동 예시: 로그아웃 상태에서 `/logs/new` → `/login` → 로그인 성공 → `/logs/new`
+상세 화면은 같은 순서를 `if`로 확인합니다.
 
-## 폴더 구조
+```jsx
+// src/pages/LogDetailPage.jsx (빈 상태의 링크는 줄임)
+if (loading) return <Loading />
+if (error) return <ErrorState onRetry={reload} />
+if (!log) return <EmptyState message="기록을 찾을 수 없습니다." />
+```
+
+화면별 표와 캡처는 [4-4. 상태 관리](#4-4-상태-관리)에 있습니다.
+
+### 기능 하나가 동작하는 순서 (새 기록 저장)
+
+1. **라우팅**: 로그인하고 `/logs/new`로 가면 `App.jsx`가 `LogNewPage`를 고릅니다.
+2. **컴포넌트**: `LogNewPage`가 입력 폼인 `LogForm`을 보여줍니다.
+3. **이벤트**: 저장하기를 누르면 `handleSubmit`이 실행됩니다.
+4. **상태**: `handleSubmit`이 `setSubmitting(true)`를 불러 `submitting`이 `true`로 바뀝니다.
+5. **렌더링**: 상태가 바뀌었으므로 버튼이 "저장 중..."으로 다시 그려집니다.
+6. **결과**: `createLog`가 성공하면 "저장했어요." 알림이 뜨고 상세 화면으로 이동합니다.
+
+다른 두 기능도 순서가 같습니다.
+
+| 단계 | 과목 고르기 | 기록 삭제 |
+| --- | --- | --- |
+| 1. 라우팅 | `/logs` → `LogListPage` | `/logs/4` → `LogDetailPage` |
+| 2. 컴포넌트 | `SubjectFilter`, `LogList` | `Button` |
+| 3. 이벤트 | "영어" 선택 → `onChange` | 삭제하기 클릭 → `handleDelete` |
+| 4. 상태 | `setSubject('영어')` | `setDeleting(true)` |
+| 5. 렌더링 | 영어 기록만 표시 | "삭제 중..." 버튼 |
+| 6. 결과 | 요청 없이 끝남 | `deleteLog` 성공 → 알림 → 목록 화면 |
+
+## 4. 기능 요구 사항
+
+### 4-1. 프로젝트 기본 구성
+
+- **시작**: Vite로 React 프로젝트를 만들었습니다.
+- **서비스 주제**: 공부 기록. 이 데이터 하나만 등록/조회/수정/삭제합니다.
+- **공통 레이아웃**: `Layout.jsx`가 모든 페이지에 헤더와 메뉴를 붙입니다. 주소가 바뀌면 안쪽 페이지만 바뀝니다.
+
+#### 폴더 구조
 
 먼저 볼 핵심 파일입니다.
 
-| 폴더 | 역할 | 대표 파일 |
-| --- | --- | --- |
-| `pages` | 주소마다 하나씩 있는 화면 | **`LogListPage.jsx`** |
-| `components` | 다시 쓰는 화면 조각 | **`LogForm.jsx`** |
-| `hooks` | 상태와 데이터 조회 | **`useLogs.js`** |
-| `lib` | 화면이 없는 공통 코드 | **`logsApi.js`** |
+| 폴더 | 역할 | 대표 파일 1 | 대표 파일 2 |
+| --- | --- | --- | --- |
+| `pages` | 주소마다 하나씩 있는 화면 | `LogListPage.jsx`: 목록 화면 | `LogDetailPage.jsx`: 상세 화면 |
+| `components` | 다시 쓰는 화면 조각 | `LogForm.jsx`: 입력 폼 | `LogList.jsx`: 카드 목록 |
+| `hooks` | 상태와 데이터 조회 | `useLogs.js`: 목록 조회 | `useLogDetail.js`: 기록 하나 조회 |
+| `lib` | 화면이 없는 공통 코드 | `logsApi.js`: Supabase 요청 | `validateLog.js`: 입력값 검사 |
 
 전체 파일은 이렇게 놓여 있습니다.
 
@@ -238,160 +244,101 @@ src
    └─ format.js            시간과 날짜 표시
 ```
 
-## 데이터 흐름
+### 4-2. 라우팅
 
-사용자 이벤트가 상태를 바꾸고, 상태가 바뀌면 화면이 다시 그려집니다.
-
-| 이벤트 | 상태 변화 (전 → 후) | 화면 변화 (전 → 후) | 코드 위치 |
-| --- | --- | --- | --- |
-| 과목에서 "영어" 선택 | `subject`: `''` → `'영어'` | 전체 기록 → 영어 기록만 | `LogListPage.jsx` |
-| 빈칸 에러가 난 뒤 제목 입력 | `values.title`: `''` → `'덧셈'`, `errors.title`: 문구 → 없음 | 빨간 문구 → 입력한 글자 | `LogForm.jsx`, `Input.jsx` |
-| 저장하기 클릭 | `submitting`: `false` → `true` | "저장하기" → "저장 중..." | `LogForm.jsx`, `Button.jsx` |
-| 저장 성공 | `toast`: `null` → `{ message: '저장했어요.' }` | 알림 없음 → 알림 3초 표시 | `useToast.jsx`, `Toast.jsx` |
-| 다시 시도 클릭 | `reloadCount`: `0` → `1`, `loading`: `false` → `true` | 에러 화면 → 로딩 → 목록 | `useLogs.js`, `LogListPage.jsx` |
-| 로그인 성공 | `user`: `null` → 사용자 정보 | 메뉴의 "로그인" → "로그아웃" | `useAuth.jsx`, `Header.jsx` |
-
-## Supabase를 고른 이유와 연동하면서 겪은 어려움
-
-### 고른 이유
-
-미션에서는 Supabase와 Firebase 중 하나를 골라야 했습니다. **이미 쓰던 GitHub 계정으로 바로 시작할 수 있어서** Supabase를 골랐습니다. 코드도 GitHub에 올리기 때문에 계정을 하나로 쓸 수 있었습니다.
-
-### 실제로 겪은 어려움
-
-가장 어려웠던 것은 낯선 관리 화면에서 **무엇을 어디에 넣어야 하는지** 아는 일이었습니다. SQL을 넣는 곳에 파일 이름을 적기도 했고, 연결할 주소와 키를 찾지 못해 프로젝트를 지우고 처음부터 다시 만들기도 했습니다.
-
-| 사례 | 원인 | 해결 | 결과 |
-| --- | --- | --- | --- |
-| SQL Editor에 `supabase/schema.sql`이라는 파일 이름을 넣었다 | 파일을 찾아 실행하는 곳이 아니라 SQL 문장을 직접 실행하는 곳이었다 | 파일 안의 내용을 전부 붙여넣고 실행했다 | 표가 만들어졌다. "No rows returned"가 나와도 성공이라는 것을 알았다 |
-| 연결할 주소와 키를 찾지 못해 프로젝트를 다시 만들었다 | 주소와 Publishable key가 필요하다는 것과 그 위치를 몰랐다 | 주소는 프로젝트 ID로 만들고, 키는 **Settings → API Keys**에서 복사했다 | 예시 기록 2개를 불러왔다. SQL을 파일로 저장해 두어 표도 바로 다시 만들었다 |
-
-### 연동할 때 주의해서 처리한 점
-
-| 주의할 점 | 처리한 방법 | 위치 |
-| --- | --- | --- |
-| Supabase는 요청이 실패해도 예외를 던지지 않고 `error`에 담아 준다 | `if (error) throw error`로 직접 던져 에러 화면이 나오게 했다 | `src/lib/logsApi.js` |
-| RLS를 켜면 규칙이 없는 동안 데이터를 읽거나 쓸 수 없다 | 보기는 누구나, 쓰기/고치기/지우기는 로그인한 사람만 되는 규칙을 추가했다 | `supabase/schema.sql` |
-| `.env`는 GitHub에 없어서 Vercel이 값을 모른다 | Vercel의 Environment Variables에 따로 등록했다 | Vercel 설정 |
-
-## 만든 과정
-
-1. **화면 틀 만들기**: Vite로 React 프로젝트를 만들고, 주소마다 다른 페이지가 나오게 했습니다. 헤더는 `Layout`에 한 번만 만들어 모든 페이지가 함께 씁니다.
-2. **데이터베이스 연결하기**: Supabase에 `study_logs` 표를 만들고 앱과 연결했습니다. 주소와 키는 `.env`에 두고 GitHub에는 올리지 않았습니다.
-3. **기록 보여주기**: 목록과 상세 페이지를 만들고, 로딩/에러/빈 상태를 공통 컴포넌트로 만들었습니다.
-4. **쓰기, 고치기, 지우기**: 등록과 수정이 같은 `LogForm`을 쓰게 했습니다. 빈칸이 있으면 저장하지 않고, 삭제하기 전에는 한 번 더 물어봅니다.
-5. **골라 보기와 알림**: 과목별로 골라 보는 기능과, 저장/수정/삭제 뒤 3초 동안 나오는 알림을 만들었습니다.
-6. **배포하기**: GitHub에 코드를 올리고 Vercel로 배포했습니다. Vercel에는 환경변수를 따로 등록했습니다.
-7. **로그인 추가하기**: Supabase Auth로 로그인을 만들고, 새 기록과 수정 페이지를 보호 라우트로 바꿨습니다. 데이터베이스 규칙도 로그인한 사람만 쓸 수 있게 바꿨습니다.
-8. **블로그로 다듬기**: 화면이 부드럽게 나타나는 효과를 넣고, 이름을 "공부 기록장"에서 "공부 기록 블로그"로 바꿨습니다. 기록을 누구나 볼 수 있는 사이트라는 점이 드러나게 했습니다.
-
-## 핵심 개념 정리
-
-### 컴포넌트가 왜 필요한가
-
-컴포넌트는 레고 블록처럼 여러 번 쓰는 화면 조각입니다. 한 번 만들어 두면 여러 화면에서 쓰고, 고칠 때도 한 곳만 고치면 됩니다.
-
-나눈 기준은 두 가지입니다.
-
-- 주소마다 하나씩 있는 화면은 `pages`에 둡니다.
-- 여러 곳에서 다시 쓰거나 역할이 하나로 분명한 조각은 `components`에 둡니다.
-
-역할별로는 이렇게 나눴습니다.
-
-| 역할 | 컴포넌트 | 따로 나눈 기준 |
-| --- | --- | --- |
-| 기본 부품 | `Button`, `Input`, `Card` | 어떤 화면에서도 같은 모양이어야 한다 |
-| 상태 화면 | `Loading`, `ErrorState`, `EmptyState` | 페이지마다 따로 만들면 문구와 모양이 달라진다 |
-| 목록 표시 | `LogList`, `LogCard` | 여러 개를 늘어놓는 일과 하나를 그리는 일은 다르다 |
-| 입력 폼 | `LogForm`, `LoginForm` | 입력값과 검사는 폼 안에서만 쓰고, 저장 방법은 페이지가 `onSubmit`으로 정한다 |
-| 조작 | `SubjectFilter` | 선택만 받고, 걸러내는 일은 페이지가 한다 |
-| 알림 | `Toast` | 문구를 보여주기만 하고, 언제 띄울지는 `ToastProvider`가 정한다 |
-
-컴포넌트별로 쓰는 곳입니다.
-
-| 컴포넌트 | 하는 일 | 쓰는 곳 | 쓰이는 화면 |
-| --- | --- | --- | --- |
-| `Button` | `variant`에 따라 색이 달라지는 버튼 | `LogForm`, `LoginForm`, `ErrorState`, `LogDetailPage` | 새 기록, 수정, 로그인, 상세, 에러 화면 |
-| `Input` | 이름표, 입력칸, 에러 문구 묶음 | `LogForm`에서 4번, `LoginForm`에서 2번 | 새 기록, 수정, 로그인 |
-| `Card` | 흰 상자 | `LogCard`, `LogDetailPage` | 목록, 상세 |
-| `Loading` | 로딩 표시 | `LogListPage`, `LogDetailPage`, `LogEditPage`, `LoginPage`, `ProtectedRoute` | 목록, 상세, 수정, 로그인 확인 중 |
-| `ErrorState` | 실패 문구와 다시 시도 버튼 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 목록, 상세, 수정 |
-| `EmptyState` | 데이터가 없을 때 문구 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 목록, 상세, 수정 |
-| `LogList` | 기록 배열을 카드 목록으로 표시 | `LogListPage` | 목록 |
-| `LogCard` | 기록 하나를 카드로 표시 | `LogList`에서 기록 수만큼 | 목록 |
-| `LogForm` | 입력 폼 | `LogNewPage`, `LogEditPage` | 새 기록, 수정 |
-| `LoginForm` | 이메일과 비밀번호 입력 폼 | `LoginPage` | 로그인 |
-| `SubjectFilter` | 과목 선택 상자 | `LogListPage` | 목록 |
-| `Toast` | 잠깐 나타나는 알림 | `ToastProvider` | 모든 화면 |
-
-### props와 state의 차이
-
-- **state**: 컴포넌트가 기억하는 값입니다. 바뀌면 화면이 다시 그려집니다.
-- **props**: 부모가 자식에게 건네주는 값입니다. 자식은 읽기만 합니다.
-
-예를 들어 고른 과목(`subject`)은 `LogListPage`의 state입니다. 과목 상자와 목록이 둘 다 이 값의 영향을 받기 때문에, 둘의 부모인 페이지에 두었습니다.
-
-- 아래로: 페이지가 `SubjectFilter`에 현재 과목을, `LogList`에 보여줄 기록을 props로 내려줍니다.
-- 위로: `SubjectFilter`에서 과목을 고르면 props로 받은 `onChange` 함수로 페이지에 알려줍니다.
-
-**state를 두는 기준은 하나입니다. 그 값을 함께 쓰는 곳들의 가장 가까운 부모에 둡니다.**
-
-| 함께 쓰는 범위 | 두는 곳 | 이 앱의 예 |
-| --- | --- | --- |
-| 컴포넌트 하나 | 그 컴포넌트 | `values`, `submitting` → `LogForm` |
-| 한 페이지 안의 여러 컴포넌트 | 그 페이지 | `subject` → `LogListPage` |
-| 여러 페이지 | Context | `toast`, `user` → `ToastProvider`, `AuthProvider` |
-
-`subject`를 다른 곳에 두면 문제가 생깁니다. `SubjectFilter`에 두면 목록이 값을 몰라서 걸러낼 수 없고, Context에 두면 다른 페이지는 쓰지 않는 값까지 전역이 됩니다.
-
-### useEffect는 언제 실행되나
-
-`useEffect`는 화면이 그려진 뒤에 실행됩니다. 이 앱에서는 데이터를 요청할 때, 로그인 상태를 지켜볼 때, 알림을 3초 뒤에 지울 때 씁니다.
-
-- `useLogs`: 목록 화면이 처음 나타날 때와 "다시 시도"를 눌렀을 때 실행됩니다. 의존성은 `[reloadCount]`입니다.
-- `useLogDetail`: 위의 경우에 더해, 주소의 `id`가 바뀔 때도 실행됩니다. 의존성은 `[id, reloadCount]`입니다.
-
-의존성 배열에 따라 다시 실행되는 조건이 달라집니다.
-
-| 배열 | 처음 | `id`가 바뀜 | 다시 시도 클릭 | 다른 state가 바뀜 | 쓰는 곳 |
-| --- | --- | --- | --- | --- | --- |
-| **배열 없음** | 실행 | 실행 | 실행 | **실행 (위험)** | 쓰지 않음 |
-| `[]` | 실행 | - | - | - | `useAuth`: 로그인 상태 지켜보기 시작 |
-| `[id]` | 실행 | 실행 | - | - | 다시 시도를 못 해서 쓰지 않음 |
-| `[reloadCount]` | 실행 | - | 실행 | - | `useLogs`: 목록에는 `id`가 없음 |
-| `[id, reloadCount]` | 실행 | 실행 | 실행 | - | `useLogDetail`: 둘 다 필요함 |
-
-알림을 다루는 `useToast`는 `[toast]`를 씁니다. 새 알림이 뜰 때마다 3초를 다시 잽니다.
-
-**배열을 빼면 위험한 이유**: 데이터를 받아 `setLogs`를 부르면 화면이 다시 그려지고, 그러면 `useEffect`가 또 실행됩니다. **요청 → 상태 변경 → 렌더링 → 요청**이 끝없이 반복되어 화면이 계속 깜빡이고 서버에 요청이 쌓입니다.
-
-"다시 시도"는 `reloadCount`를 1 늘립니다. 값이 바뀌었으니 `useEffect`가 다시 실행되고 데이터를 새로 요청합니다.
-
-### 로딩/성공/실패/빈 상태 처리
-
-상태 하나에 화면 하나가 대응합니다. 위에서부터 순서대로 확인합니다.
-
-| 상태 | 코드의 조건 | 화면 |
-| --- | --- | --- |
-| 로딩 | `loading` | `Loading` |
-| 실패 | `error` | `ErrorState` |
-| 빈 상태 | `logs.length === 0` 또는 `!log` | `EmptyState` |
-| 성공 | 위에 해당하지 않음 | `LogList`, 기록 내용, `LogForm` |
-
-바뀌는 순서는 **로딩 → (실패, 빈 상태, 성공 중 하나)** 입니다. 실패에서 다시 시도를 누르면 로딩으로 돌아갑니다.
-
-**상태별로 쓰이는 화면**
-
-| 화면 | 로딩: `Loading` | 실패: `ErrorState` | 빈 상태: `EmptyState` | 성공 |
+| 주소 | 페이지 파일 | 화면에 보이는 것 | 로그인 | 캡처 |
 | --- | --- | --- | --- | --- |
-| 목록 `/logs` | 불러오는 중 | 다시 시도 버튼 | "표시할 데이터가 없습니다." + 첫 기록 남기기 | `LogList` |
-| 상세 `/logs/:id` | 불러오는 중 | 다시 시도 버튼 | "기록을 찾을 수 없습니다." + 목록으로 | 기록 내용 |
-| 수정 `/logs/:id/edit` | 불러오는 중 | 다시 시도 버튼 | "기록을 찾을 수 없습니다." + 목록으로 | 내용이 채워진 `LogForm` |
-| 로그인 `/login`, 보호 라우트 | 로그인 상태 확인 중 | - | - | 로그인 폼 또는 가려던 페이지 |
+| `/` | `HomePage` | 사이트 소개와 목록으로 가는 링크 | 필요 없음 | [홈](docs/screenshots/route-home.png) |
+| `/login` | `LoginPage` | 이메일과 비밀번호 입력칸 | 필요 없음 | [로그인](docs/screenshots/route-login.png) |
+| `/logs` | `LogListPage` | 과목 선택 상자와 기록 카드 | 필요 없음 | [목록](docs/screenshots/route-list.png) |
+| `/logs/:id` | `LogDetailPage` | 기록 내용. 로그인하면 수정/삭제 버튼 | 보기는 필요 없음 | [상세](docs/screenshots/route-detail.png) |
+| `/logs/new` | `LogNewPage` | 빈 입력 폼과 저장하기 버튼 | **필요** | [새 기록](docs/screenshots/route-new.png) |
+| `/logs/:id/edit` | `LogEditPage` | 내용이 채워진 폼과 수정 완료 버튼 | **필요** | [수정](docs/screenshots/route-edit.png) |
+| 그 외 `*` | `NotFoundPage` | "페이지를 찾을 수 없습니다"와 홈으로 가는 링크 | 필요 없음 | [없는 주소](docs/screenshots/route-not-found.png) |
+
+주소와 페이지는 `src/App.jsx`에서 짝지었습니다.
+
+보호 라우트 이동 예시: 로그아웃 상태에서 `/logs/new` → `/login` → 로그인 성공 → `/logs/new`
+
+메뉴(`Header.jsx`)에서 홈, 기록 목록, 새 기록, 로그인으로 이동합니다.
+
+#### 주소별 화면
+
+같은 코드를 로컬에서 실행하고 테스트용 응답을 넣어 찍은 화면입니다. 배포 사이트 캡처([4-8. 배포](#4-8-배포))를 뺀 나머지도 같은 방법으로 찍었습니다.
+
+| `/` 홈 | `/logs` 기록 목록 |
+| --- | --- |
+| <img src="docs/screenshots/route-home.png" alt="홈 화면" width="400"> | <img src="docs/screenshots/route-list.png" alt="기록 목록 화면" width="400"> |
+
+| `/logs/new` 새 기록 | `/logs/:id` 기록 상세 |
+| --- | --- |
+| <img src="docs/screenshots/route-new.png" alt="새 기록 화면" width="400"> | <img src="docs/screenshots/route-detail.png" alt="기록 상세 화면" width="400"> |
+
+| `/logs/:id/edit` 기록 수정 | 없는 주소(`/abc`) |
+| --- | --- |
+| <img src="docs/screenshots/route-edit.png" alt="기록 수정 화면" width="400"> | <img src="docs/screenshots/route-not-found.png" alt="페이지를 찾을 수 없습니다 화면" width="400"> |
+
+| `/login` 로그인 |  |
+| --- | --- |
+| <img src="docs/screenshots/route-login.png" alt="로그인 화면" width="400"> |  |
+
+### 4-3. 컴포넌트 설계
+
+props를 받는 재사용 컴포넌트는 12개입니다. 페이지는 `pages`에, 화면 조각은 `components`에 나눠 두었습니다. 로딩/에러/빈 상태는 페이지마다 만들지 않고 `Loading`, `ErrorState`, `EmptyState`를 함께 씁니다.
+
+| 컴포넌트 | 하는 일 | 쓰는 곳 | 다시 쓰는 이유 |
+| --- | --- | --- | --- |
+| `Button` | `variant`에 따라 색이 달라지는 버튼 | `LogForm`, `LoginForm`, `ErrorState`, `LogDetailPage` | 버튼 모양을 맞춘다 |
+| `Input` | 이름표, 입력칸, 에러 문구 묶음 | `LogForm`에서 4번, `LoginForm`에서 2번 | 에러 문구 위치를 맞춘다 |
+| `Card` | 흰 상자 | `LogCard`, `LogDetailPage` | 상자 모양을 맞춘다 |
+| `Loading` | 로딩 표시 | `LogListPage`, `LogDetailPage`, `LogEditPage`, `LoginPage`, `ProtectedRoute` | 기다리는 화면을 맞춘다 |
+| `ErrorState` | 실패 문구와 다시 시도 버튼 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 실패 화면을 맞춘다 |
+| `EmptyState` | 데이터가 없을 때 문구 | `LogListPage`, `LogDetailPage`, `LogEditPage` | 문구만 바꿔 쓴다 |
+| `LogList` | 기록 배열을 카드 목록으로 표시 | `LogListPage` | 전체와 걸러낸 목록에 같이 쓴다 |
+| `LogCard` | 기록 하나를 카드로 표시 | `LogList` | 기록 수만큼 반복해 쓴다 |
+| `LogForm` | 기록 입력 폼 | `LogNewPage`, `LogEditPage` | 등록과 수정에 같이 쓴다 |
+| `LoginForm` | 로그인 입력 폼 | `LoginPage` | 입력과 검사를 페이지에서 떼어낸다 |
+| `SubjectFilter` | 과목 선택 상자 | `LogListPage` | 과목 목록만 바꿔 쓴다 |
+| `Toast` | 잠깐 나타나는 알림 | `ToastProvider` | 문구만 바꿔 모든 화면에 쓴다 |
+
+### 4-4. 상태 관리
+
+| 미션의 요구 | 관리하는 상태 | 위치 |
+| --- | --- | --- |
+| 폼 입력 상태 (controlled input) | `values`, `errors` | `LogForm.jsx` |
+| 목록/상세 데이터 상태 | `logs`, `log` | `useLogs.js`, `useLogDetail.js` |
+| 로딩/에러 상태 | `loading`, `error` | `useLogs.js`, `useLogDetail.js` |
+| 커스텀 훅으로 분리 | 조회와 다시 시도 | `useLogs.js`, `useLogDetail.js` |
+
+#### 화면별로 쓰는 상태
+
+| 페이지 | 주소 | `Loading` | `ErrorState` | `EmptyState` | 성공 |
+| --- | --- | --- | --- | --- | --- |
+| `LogListPage` | `/logs` | O | O | "표시할 데이터가 없습니다." | `LogList` |
+| `LogDetailPage` | `/logs/:id` | O | O | "기록을 찾을 수 없습니다." | 기록 내용 |
+| `LogEditPage` | `/logs/:id/edit` | O | O | "기록을 찾을 수 없습니다." | `LogForm` |
+| `LoginPage` | `/login` | O (로그인 확인) | - | - | `LoginForm` |
+| `ProtectedRoute` | 새 기록, 수정 | O (로그인 확인) | - | - | 가려던 페이지 |
+
+`ErrorState`에는 모두 다시 시도 버튼이 있습니다.
 
 새 기록 화면은 불러올 기록이 없어서 로그인 확인 말고는 쓰지 않습니다. 저장 중과 저장 실패는 `LogForm`이 보여줍니다.
 
-### 커스텀 훅으로 나눈 이유
+#### 로딩/에러/빈/성공 상태 비교
+
+목록 화면(`/logs`, `LogListPage`)이 상태에 따라 이렇게 바뀝니다.
+
+| 로딩: `Loading` | 에러: `ErrorState` |
+| --- | --- |
+| <img src="docs/screenshots/state-loading.png" alt="불러오는 중 스피너" width="400"> | <img src="docs/screenshots/state-error.png" alt="요청 실패 문구와 다시 시도 버튼" width="400"> |
+
+| 빈 상태: `EmptyState` | 성공: `LogList` |
+| --- | --- |
+| <img src="docs/screenshots/state-empty.png" alt="표시할 데이터가 없다는 문구" width="400"> | <img src="docs/screenshots/route-list.png" alt="기록 카드 목록" width="400"> |
+
+로딩이나 에러는 배포 사이트에서 일부러 만들기 어려워 로컬에서 테스트용 응답을 넣어 찍었습니다.
+
+#### 커스텀 훅으로 나눈 이유
 
 페이지와 훅의 책임을 한 문장씩 짝지으면 이렇습니다.
 
@@ -407,19 +354,168 @@ src
 const { logs, loading, error, reload } = useLogs()
 ```
 
-**훅의 입력과 출력**
+**훅의 책임과 반환값**
 
-| 훅 | 입력값 | 반환값 | 부르는 곳 |
+| 훅 | 책임 | 입력값 | 반환값 | 부르는 곳 |
+| --- | --- | --- | --- | --- |
+| `useLogs` | 기록 전체 조회 | 없음 | `logs`, `loading`, `error`, `reload` | `LogListPage` |
+| `useLogDetail` | 기록 하나 조회 | `id` | `log`, `loading`, `error`, `reload` | `LogDetailPage`, `LogEditPage` |
+| `useToast` | 알림 띄우기 | 없음 | `showToast(문구)` 함수 | `LogNewPage`, `LogEditPage`, `LogDetailPage`, `LoginPage`, `Header` |
+| `useAuth` | 로그인한 사용자 알려주기 | 없음 | `user`, `loading` | `ProtectedRoute`, `Header`, `LoginPage`, `LogDetailPage` |
+
+`useLogs`와 `useLogDetail`은 구조가 같습니다. 다른 점은 `id`를 받는지, 기록을 여러 개 주는지 하나만 주는지입니다.
+
+| 장점 | 단점 |
+| --- | --- |
+| `useLogDetail` 하나를 상세와 수정 화면이 함께 쓴다 | 흐름을 보려면 페이지와 훅 파일을 오가야 한다 |
+| 요청 방법이 바뀌어도 페이지는 고치지 않는다 | 한 곳에서만 쓰는 짧은 코드는 나누면 번거롭다 |
+
+### 4-5. CRUD
+
+모두 Supabase에 저장된 원격 데이터로 동작합니다. 실제 화면은 [4-8. 배포](#4-8-배포)에 있습니다.
+
+| 기능 | 화면 전환 | 코드 | 결과 |
 | --- | --- | --- | --- |
-| `useLogs()` | 없음 | `logs`(배열), `loading`, `error`, `reload` | `LogListPage` |
-| `useLogDetail(id)` | 기록의 `id` | `log`(하나 또는 `null`), `loading`, `error`, `reload` | `LogDetailPage`, `LogEditPage` |
-| `useToast()` | 없음 | `showToast(문구)` 함수 | `LogNewPage`, `LogEditPage`, `LogDetailPage`, `LoginPage`, `Header` |
-| `useAuth()` | 없음 | `user`(없으면 `null`), `loading` | `ProtectedRoute`, `Header`, `LoginPage`, `LogDetailPage` |
+| 목록 조회 | `/logs` | `useLogs` → `fetchLogs` | 기록 카드 |
+| 상세 조회 | `/logs` → `/logs/:id` | `useLogDetail` → `fetchLog` | `id`에 맞는 기록 |
+| 등록 | `/logs/new` → `/logs/:id` | `handleCreate` → `createLog` | "저장했어요." |
+| 수정 | `/logs/:id/edit` → `/logs/:id` | `handleUpdate` → `updateLog` | "수정했어요." |
+| 삭제 | `/logs/:id` → `/logs` | `handleDelete` → `deleteLog` | "삭제했어요." |
 
-- **장점**: `useLogDetail` 하나를 상세와 수정 화면이 함께 씁니다. 페이지 코드가 짧아지고, 요청 방법이 바뀌어도 페이지는 그대로입니다.
-- **단점**: 파일이 늘어나서 흐름을 보려면 페이지와 훅을 오가야 합니다. 한 곳에서만 쓰는 아주 짧은 코드라면 나누지 않는 편이 더 읽기 쉽습니다.
+**삭제할 때 화면과 코드** (`LogDetailPage.jsx`의 `handleDelete`)
 
-### 로그인과 보호 라우트
+| 순서 | 코드 | 화면 |
+| --- | --- | --- |
+| 1. 확인 | `window.confirm(...)` | "이 기록을 삭제할까요?" 창. 취소하면 여기서 끝남 |
+| 2. 삭제 요청 | `setDeleting(true)` → `deleteLog(id)` | 버튼이 "삭제 중..."으로 바뀜 |
+| 3. 성공 | `showToast('삭제했어요.')` → `navigate('/logs')` | 알림이 뜨고, 새로 불러온 목록이 나옴 |
+| 실패하면 | `setDeleteFailed(true)` | 버튼 아래에 "삭제하지 못했습니다." 안내 |
+
+### 4-6. 폼 UX
+
+#### 입력 폼의 상태 비교
+
+| 빈칸으로 저장: 칸마다 에러 문구 | 저장 중: 버튼이 흐려지고 "저장 중..." |
+| --- | --- |
+| <img src="docs/screenshots/form-error.png" alt="빈칸마다 에러 문구가 나온 폼" width="400"> | <img src="docs/screenshots/form-submitting.png" alt="저장 중 표시와 비활성화된 버튼" width="400"> |
+
+| 저장 실패: 버튼 위에 안내 |  |
+| --- | --- |
+| <img src="docs/screenshots/form-failed.png" alt="저장하지 못했다는 문구" width="400"> |  |
+
+#### 검증 실패와 저장 실패의 차이
+
+| 구분 | 검증 실패 | 저장 실패 |
+| --- | --- | --- |
+| 뜻 | 입력한 내용이 잘못됨 | 내용은 맞지만 Supabase에 저장하지 못함 |
+| 요청 | 보내지 않음 | 보냈지만 실패함 |
+| 상태 | `errors` | `submitFailed` |
+| 문구 위치 | 잘못된 칸 바로 아래 | 저장 버튼 위 |
+| 문구의 역할 | **어느 칸을 고칠지** 알려준다 | **다시 시도하라고** 알려준다 |
+| 예 | "제목을 입력해 주세요." | "저장하지 못했습니다. 잠시 후 다시 시도하세요." |
+
+#### 필수값 검증
+
+검사 규칙은 `src/lib/validateLog.js`에 있습니다.
+
+| 잘못 입력한 경우 | 나오는 문구 |
+| --- | --- |
+| 과목이 비어 있음 | 과목을 입력해 주세요. |
+| 제목이 비어 있음 | 제목을 입력해 주세요. |
+| 내용이 비어 있음 | 배운 내용을 입력해 주세요. |
+| 시간이 비었거나 1~1440의 정수가 아님 | 공부 시간은 1~1440 사이의 숫자로 입력해 주세요. |
+
+#### 저장에 실패했을 때
+
+**저장에 실패했을 때 다시 시도하는 순서** (`LogForm.jsx`의 `handleSubmit`)
+
+| 순서 | `submitting` | `submitFailed` | 화면 |
+| --- | --- | --- | --- |
+| 1. 저장하기 클릭 | `true` | `false` | 버튼이 "저장 중..."이 되고 눌리지 않음 |
+| 2. 요청 실패 | `false` | `true` | 안내 문구가 나오고 버튼이 다시 눌림. **쓴 글은 그대로 남음** |
+| 3. 다시 저장하기 클릭 | `true` | `false` | 안내 문구가 사라지고 다시 요청 |
+| 4. 요청 성공 | - | - | 알림이 나오고 상세 화면으로 이동 |
+
+### 4-7. 이벤트와 렌더링
+
+사용자 이벤트가 상태를 바꾸고, 상태가 바뀌면 화면이 다시 그려집니다.
+
+| 페이지 | 이벤트 | 상태 변화 | 화면 변화 |
+| --- | --- | --- | --- |
+| 목록 | "영어" 선택 | `subject`: `''` → `'영어'` | 전체 기록 → 영어 기록만 |
+| 목록 | 다시 시도 클릭 | `loading`: `false` → `true` | 에러 화면 → 로딩 |
+| 새 기록, 수정 | 제목 입력 | `values.title`: `''` → `'덧셈'` | 빈칸 → 입력한 글자 |
+| 새 기록 | 저장하기 클릭 | `submitting`: `false` → `true` | "저장하기" → "저장 중..." |
+| 새 기록 | 저장 성공 | `toast`: `null` → `{ message: '저장했어요.' }` | 알림 없음 → 알림 3초 |
+| 로그인 | 로그인 성공 | `user`: `null` → 사용자 정보 | 메뉴의 "로그인" → "로그아웃" |
+
+**첫 번째 줄의 결과: "영어"를 고른 화면**
+
+<img src="docs/screenshots/filter.png" alt="영어 기록만 남은 목록" width="400">
+
+### 4-8. 배포
+
+Vercel로 배포했고, Supabase 주소와 키는 Vercel의 Environment Variables에 등록했습니다.
+
+#### 배포 사이트 동작 확인
+
+모두 Supabase에 저장된 실제 데이터로 확인했습니다.
+
+| 확인 기준 | 1차: CRUD 확인 | 2차: 로그인 추가 후 | 3차: 이름 변경 후 (아래 캡처) |
+| --- | --- | --- | --- |
+| 날짜 | 2026년 12월 28일 오후 3시 30분쯤 | 2026년 12월 28일 오후 5시 30분쯤 | 2026년 12월 30일 오후 3시 30분~40분쯤 |
+| 주소 | https://study-log-three-nu.vercel.app | 같음 | 같음 |
+| 환경 | Windows PC, Chromium 계열 브라우저 | Windows PC, 웹 브라우저 | Windows PC, Chromium 계열 브라우저, 화면 크기 800×800 (목록 조회 캡처는 네이버 웨일) |
+| 결과 | 목록/등록/상세/수정/삭제 모두 동작 | 로그인하지 않으면 보기만 되고 등록/수정/삭제는 거절됨(401). 로그인하면 모두 동작 | 로그인하고 등록/상세/수정/삭제 모두 동작 |
+
+**캡처로 확인할 수 있는 것**
+
+| 캡처 | 보이는 증거 |
+| --- | --- |
+| [목록](docs/screenshots/deploy-list.png) | 주소창의 배포 주소와 저장된 기록 |
+| [등록](docs/screenshots/deploy-create-done.png) | 새 글의 상세 화면과 "저장했어요." |
+| [수정](docs/screenshots/deploy-update-done.png) | 바뀐 제목과 "수정했어요." |
+| [삭제](docs/screenshots/deploy-delete-done.png) | "연습 글"이 사라진 목록 |
+
+**목록 조회** (주소창에 배포 주소가 보입니다)
+
+<img src="docs/screenshots/deploy-list.png" alt="배포 주소에서 연 기록 목록" width="800">
+
+| 등록: 입력 | 등록 결과: 상세 화면과 알림 |
+| --- | --- |
+| <img src="docs/screenshots/deploy-create-form.png" alt="배포 사이트에서 새 기록을 입력한 화면" width="400"> | <img src="docs/screenshots/deploy-create-done.png" alt="저장했어요 알림이 뜬 상세 화면" width="400"> |
+
+| 수정: 제목 바꾸기 | 수정 결과: 바뀐 제목과 알림 |
+| --- | --- |
+| <img src="docs/screenshots/deploy-update-form.png" alt="배포 사이트에서 제목을 고치는 화면" width="400"> | <img src="docs/screenshots/deploy-update-done.png" alt="수정했어요 알림이 뜬 상세 화면" width="400"> |
+
+| 삭제: 확인 창 | 삭제 결과: 목록에서 사라지고 알림 |
+| --- | --- |
+| <img src="docs/screenshots/delete-confirm.png" alt="이 기록을 삭제할까요? 되돌릴 수 없습니다. 라고 묻는 확인 창" width="400"> | <img src="docs/screenshots/delete-done.png" alt="삭제했어요 알림이 뜬 기록 목록" width="400"> |
+
+삭제하기를 누르면 바로 지우지 않고 한 번 더 묻습니다. 취소를 누르면 기록이 그대로 남습니다.
+
+> 삭제 화면 2장은 같은 코드를 로컬에서 테스트용 데이터로 실행해 찍었습니다. 배포 사이트에서도 위의 "연습 글"이 지워지는 것을 확인했습니다. ([배포 사이트에서 지운 뒤의 목록](docs/screenshots/deploy-delete-done.png))
+
+## 5. 보너스 과제
+
+### 5-1. 전역 상태
+
+알림과 로그인한 사용자를 Context로 관리합니다. 어느 페이지에서든 `useToast()`와 `useAuth()`로 꺼내 씁니다.
+
+| 전역 상태 | 관리하는 곳 | 쓰는 곳 |
+| --- | --- | --- |
+| 알림 `toast` | `ToastProvider` (`useToast.jsx`) | 저장, 수정, 삭제, 로그인, 로그아웃 후 |
+| 로그인한 사용자 `user` | `AuthProvider` (`useAuth.jsx`) | 메뉴, 상세 화면의 수정/삭제 버튼, 로그인 화면, 보호 라우트 |
+
+### 5-2. 성능 최적화
+
+| 적용한 것 | 위치 | 효과 |
+| --- | --- | --- |
+| `useCallback` | `useToast.jsx`의 `showToast` | 알림이 뜨고 사라질 때 알림을 쓰는 페이지까지 다시 그리지 않음 |
+| `useMemo` | `useAuth.jsx`의 `value` | `user`나 `loading`이 바뀔 때만 새 객체를 만듦 |
+
+### 5-3. 로그인과 보호 라우트
 
 **로그인 흐름**
 
@@ -445,21 +541,113 @@ return <Outlet />
 
 **두 겹으로 막은 이유**: 화면만 막으면 주소와 공개 키를 아는 사람이 데이터베이스에 직접 요청할 수 있습니다. 그래서 Supabase의 RLS로도 로그인하지 않은 사람의 등록/수정/삭제를 막았습니다. 화면의 보호 라우트는 안내이고, 실제 자물쇠는 RLS입니다.
 
-### 기능 하나가 동작하는 순서 (새 기록 저장)
+#### 로그인과 보호 라우트 화면
 
-새 기록 저장과 다른 두 기능을 같은 순서로 정리했습니다.
+| 로그인 안 함: 수정/삭제 버튼이 없음 | 로그인 안 하고 새 기록을 누름: 로그인 화면으로 이동 |
+| --- | --- |
+| <img src="docs/screenshots/auth-detail-guest.png" alt="로그인하지 않은 기록 상세 화면" width="400"> | <img src="docs/screenshots/route-login.png" alt="보호 라우트가 보낸 로그인 화면" width="400"> |
 
-| 단계 | 새 기록 저장 | 과목 고르기 | 기록 삭제 |
+| 비밀번호가 틀림: 안내 문구 | 로그인 성공: 가려던 새 기록 화면으로 이동 |
+| --- | --- |
+| <img src="docs/screenshots/auth-login-failed.png" alt="이메일 또는 비밀번호가 맞지 않는다는 문구" width="400"> | <img src="docs/screenshots/auth-login-done.png" alt="로그인했어요 알림이 뜬 새 기록 화면" width="400"> |
+
+## 6. 개발 환경
+
+### 기술 스택
+
+- React 19, Vite
+- React Router
+- Supabase (데이터베이스, 로그인)
+- 순수 CSS
+- Vercel (배포)
+
+### 실행 방법
+
+Node.js 20.19 이상(20.x) 또는 22.12 이상이 필요합니다.
+
+1. Supabase 프로젝트의 SQL Editor에서 `supabase/schema.sql`을 한 번 실행합니다.
+2. Supabase의 **Authentication → Users → Add user**에서 로그인할 계정을 만듭니다. **Auto confirm user**를 체크합니다. (회원가입 화면은 없습니다.)
+3. `.env.example`을 복사해 `.env`를 만들고 값을 채웁니다.
+
+   | 이름 | 값 |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | Supabase 프로젝트 주소 |
+   | `VITE_SUPABASE_KEY` | Publishable key |
+
+4. 아래 명령을 실행하고 터미널에 나오는 주소로 접속합니다.
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+배포할 때는 Vercel의 Environment Variables에 위의 두 값을 등록합니다.
+
+## 7. 제약 사항
+
+| 미션의 조건 | 지킨 방법 |
+| --- | --- |
+| React 기반으로 구현 | React 19 |
+| Supabase 또는 Firebase 사용 | Supabase. 서버를 직접 만들지 않음 |
+| 백엔드 고급 기능은 필수 아님 | 로그인을 넣으면서 RLS 규칙만 추가 |
+| 라우팅, 페이지/컴포넌트/훅 분리 | React Router, `pages`, `components`, `hooks`, `lib` |
+| 언어는 자유 | JavaScript |
+| 스타일링은 자유 | 순수 CSS (`src/index.css`) |
+| 반응형 디자인은 선택 | 화면 크기별 스타일은 따로 만들지 않음 |
+| API Key는 `.env`에, `.gitignore`에 `.env` 포함 | `.gitignore`에 `.env`와 `.env.*`를 적음 |
+| API Key를 GitHub에 올리지 않기 | 값이 빈 양식인 `.env.example`만 올림 |
+| 배포 환경변수는 따로 등록 | Vercel의 Environment Variables |
+
+### Supabase를 고른 이유
+
+미션에서는 Supabase와 Firebase 중 하나를 골라야 했습니다. **이미 쓰던 GitHub 계정으로 바로 시작할 수 있어서** Supabase를 골랐습니다. 코드도 GitHub에 올리기 때문에 계정을 하나로 쓸 수 있었습니다.
+
+**Firebase와 한 줄 비교**: Firebase는 Google 계정으로 시작하고, Supabase는 GitHub 계정으로도 시작할 수 있습니다.
+
+### 실제로 겪은 어려움
+
+가장 어려웠던 것은 낯선 관리 화면에서 **무엇을 어디에 넣어야 하는지** 아는 일이었습니다. SQL을 넣는 곳에 파일 이름을 적기도 했고, 연결할 주소와 키를 찾지 못해 프로젝트를 지우고 처음부터 다시 만들기도 했습니다.
+
+| 사례 | 원인 | 해결 | 결과 |
 | --- | --- | --- | --- |
-| 1. 라우팅 | 로그인하고 `/logs/new`에 접속 | `/logs`에 접속 | 로그인하고 `/logs/4`에 접속 |
-| 2. 컴포넌트 | `LogNewPage` → `LogForm` | `LogListPage` → `SubjectFilter`, `LogList` | `LogDetailPage` → `Button` |
-| 3. 이벤트 | 저장하기 클릭 | "영어" 선택 | 삭제하기 클릭 → 확인 |
-| 4. 상태 | `submitting`: `true` | `subject`: `'영어'` | `deleting`: `true` |
-| 5. 요청 | `createLog` | 없음 | `deleteLog` |
-| 6. 렌더링 | "저장 중..." → 알림 → 상세 화면 | 영어 기록만 표시 | "삭제 중..." → 알림 → 새로 불러온 목록 |
-| 실패하면 | 폼에 안내 문구, 쓴 글 유지 | - | 버튼 아래에 안내 문구 |
+| SQL Editor에 `supabase/schema.sql`이라는 파일 이름을 넣었다 | 파일을 찾아 실행하는 곳이 아니라 SQL 문장을 직접 실행하는 곳이었다 | 파일 안의 내용을 전부 붙여넣고 실행했다 | 표가 만들어졌다. "No rows returned"가 나와도 성공이라는 것을 알았다 |
+| 연결할 주소와 키를 찾지 못해 프로젝트를 다시 만들었다 | 주소와 Publishable key가 필요하다는 것과 그 위치를 몰랐다 | 주소는 프로젝트 ID로 만들고, 키는 **Settings → API Keys**에서 복사했다 | 예시 기록 2개를 불러왔다. SQL을 파일로 저장해 두어 표도 바로 다시 만들었다 |
 
-## 미션 체크리스트
+### 연동할 때 주의해서 처리한 점
+
+| 주의할 점 | 처리한 방법 | 위치 |
+| --- | --- | --- |
+| Supabase는 요청이 실패해도 예외를 던지지 않고 `error`에 담아 준다 | `if (error) throw error`로 직접 던져 에러 화면이 나오게 했다 | `src/lib/logsApi.js` |
+| RLS를 켜면 규칙이 없는 동안 데이터를 읽거나 쓸 수 없다 | 보기는 누구나, 쓰기/고치기/지우기는 로그인한 사람만 되는 규칙을 추가했다 | `supabase/schema.sql` |
+| `.env`는 GitHub에 없어서 Vercel이 값을 모른다 | Vercel의 Environment Variables에 따로 등록했다 | Vercel 설정 |
+
+## 8. 결과 예시 확인
+
+미션의 `/items`가 이 사이트에서는 `/logs`입니다.
+
+| 미션의 결과 예시 | 이 사이트 | 화면 |
+| --- | --- | --- |
+| `/items`에 카드 리스트, 로딩 중에는 스피너 | `/logs`에 기록 카드, 로딩 중에는 도는 동그라미 | [목록](docs/screenshots/route-list.png), [로딩](docs/screenshots/state-loading.png) |
+| 항목을 누르면 `/items/123`으로 이동 | 제목을 누르면 `/logs/:id`로 이동 | [상세](docs/screenshots/route-detail.png) |
+| `/items/new`에서 저장하면 목록 또는 상세로 이동 | `/logs/new`에서 저장하면 상세로 이동 | [저장 결과](docs/screenshots/deploy-create-done.png) |
+| 빈 데이터면 "표시할 데이터가 없습니다." | 같은 문구 | [빈 상태](docs/screenshots/state-empty.png) |
+| 에러면 "요청에 실패했습니다. 다시 시도하세요." | 같은 문구와 다시 시도 버튼 | [에러](docs/screenshots/state-error.png) |
+
+## 9. 미션 체크리스트
+
+### 최종 결과물
+- [x] 라우팅이 있는 SPA
+- [x] 핵심 데이터 CRUD
+- [x] React 폼 기반 입력
+- [x] 상태 관리가 설계된 UI
+- [x] 배포 URL과 GitHub 저장소 주소
+
+### 과제 목표
+- [x] [컴포넌트가 왜 필요한가](#컴포넌트가-왜-필요한가) 설명 정리
+- [x] [props와 state의 차이](#props와-state의-차이) 설명 정리
+- [x] [useEffect는 언제 실행되나](#useeffect는-언제-실행되나) 설명 정리
+- [x] [로딩/성공/실패/빈 상태 처리](#로딩성공실패빈-상태-처리) 설명 정리
+- [x] [기능 하나가 동작하는 순서 (새 기록 저장)](#기능-하나가-동작하는-순서-새-기록-저장) 설명 정리
 
 ### 기능 1. 프로젝트 기본 구성
 - [x] React 프로젝트로 시작 (Vite)
@@ -474,7 +662,7 @@ return <Outlet />
 - [x] 메뉴에서 주요 라우트로 이동 (`Header.jsx`)
 
 ### 기능 3. 컴포넌트 설계
-- [x] prop을 받는 재사용 컴포넌트 8개 이상 (12개: [컴포넌트 표](#컴포넌트가-왜-필요한가))
+- [x] prop을 받는 재사용 컴포넌트 8개 이상 (12개: [컴포넌트 표](#4-3-컴포넌트-설계))
 - [x] 페이지 컴포넌트와 UI 컴포넌트 분리
 - [x] 로딩/에러/빈 상태를 공통 컴포넌트로 통일
 
@@ -498,7 +686,7 @@ return <Outlet />
 - [x] 요청 실패 시 화면에 안내 문구 표시
 
 ### 기능 7. 이벤트와 렌더링
-- [x] 이벤트 → 상태 변경 → 렌더링 흐름 ([데이터 흐름](#데이터-흐름))
+- [x] 이벤트 → 상태 변경 → 렌더링 흐름 ([4-7. 이벤트와 렌더링](#4-7-이벤트와-렌더링))
 - [x] 상태 변경이 화면 변화로 이어지는 지점 3곳 이상 (과목 선택, 입력, 저장 알림 등 6곳)
 
 ### 기능 8. 배포
@@ -507,48 +695,67 @@ return <Outlet />
 - [x] 배포 환경에 환경변수 등록
 - [x] README에 실행 방법과 기술 스택 작성
 
-### 제약 사항
+### 보너스 과제 (선택)
+- [x] 전역 상태: 알림과 로그인한 사용자를 Context로 관리 (`useToast.jsx`, `useAuth.jsx`)
+- [x] 성능 최적화: `showToast`에 `useCallback` 적용. 알림이 뜨고 사라질 때 알림을 쓰는 페이지까지 다시 그리지 않음. `AuthProvider`에는 `useMemo` 적용
+- [x] 인증: Supabase Auth 로그인과 보호 라우트 ([5-3. 로그인과 보호 라우트](#5-3-로그인과-보호-라우트))
+
+### 개발 환경과 제약 사항
 - [x] React 18 이상 (React 19 사용)
 - [x] 백엔드로 Supabase 사용
 - [x] API Key를 `.env`에 저장하고 `.gitignore`에 `.env` 포함
 - [x] API Key가 들어간 코드를 GitHub에 올리지 않음
+- [x] 배포 환경변수는 Vercel에 따로 등록
 
-### 보너스 과제 (선택)
-- [x] 전역 상태: 알림과 로그인한 사용자를 Context로 관리 (`useToast.jsx`, `useAuth.jsx`)
-- [x] 성능 최적화: `showToast`에 `useCallback` 적용. 알림이 뜨고 사라질 때 알림을 쓰는 페이지까지 다시 그리지 않음. `AuthProvider`에는 `useMemo` 적용
-- [x] 인증: Supabase Auth 로그인과 보호 라우트 ([로그인과 보호 라우트](#로그인과-보호-라우트))
+### 결과 예시
+- [x] 카드 목록과 로딩 스피너
+- [x] 상세로 이동
+- [x] 저장 후 상세로 이동
+- [x] 빈 상태 문구
+- [x] 에러 문구 ([비교 표](#8-결과-예시-확인))
 
-## 평가 보완 내역
+## 10. 만든 과정
 
-평가를 받을 때마다 의견을 README에 반영했습니다.
+1. **화면 틀 만들기**: Vite로 React 프로젝트를 만들고, 주소마다 다른 페이지가 나오게 했습니다. 헤더는 `Layout`에 한 번만 만들어 모든 페이지가 함께 씁니다.
+2. **데이터베이스 연결하기**: Supabase에 `study_logs` 표를 만들고 앱과 연결했습니다. 주소와 키는 `.env`에 두고 GitHub에는 올리지 않았습니다.
+3. **기록 보여주기**: 목록과 상세 페이지를 만들고, 로딩/에러/빈 상태를 공통 컴포넌트로 만들었습니다.
+4. **쓰기, 고치기, 지우기**: 등록과 수정이 같은 `LogForm`을 쓰게 했습니다. 빈칸이 있으면 저장하지 않고, 삭제하기 전에는 한 번 더 물어봅니다.
+5. **골라 보기와 알림**: 과목별로 골라 보는 기능과, 저장/수정/삭제 뒤 3초 동안 나오는 알림을 만들었습니다.
+6. **배포하기**: GitHub에 코드를 올리고 Vercel로 배포했습니다. Vercel에는 환경변수를 따로 등록했습니다.
+7. **로그인 추가하기**: Supabase Auth로 로그인을 만들고, 새 기록과 수정 페이지를 보호 라우트로 바꿨습니다. 데이터베이스 규칙도 로그인한 사람만 쓸 수 있게 바꿨습니다.
+8. **블로그로 다듬기**: 화면이 부드럽게 나타나는 효과를 넣고, 이름을 "공부 기록장"에서 "공부 기록 블로그"로 바꿨습니다. 기록을 누구나 볼 수 있는 사이트라는 점이 드러나게 했습니다.
 
-| 항목 | 1차에 보완한 내용 | 2차에 보완한 내용 | 바로 가기 |
-| --- | --- | --- | --- |
-| #1 | 주소 7개의 화면 캡처 | 주소별 화면 예시와 보호 라우트 이동을 한 줄씩 추가 | [페이지](#페이지) |
-| #2 | 등록/수정/삭제 결과와 삭제 확인 창 캡처 | CRUD 순서를 표 하나로 정리 | [배포 사이트 동작 확인](#배포-사이트-동작-확인) |
-| #3 | 로딩/에러/빈/성공 화면 비교 캡처 | 화면별로 쓰는 상태를 표 하나로 정리 | [로딩/성공/실패/빈 상태 처리](#로딩성공실패빈-상태-처리) |
-| #4 | 에러 문구, 저장 중, 저장 실패 캡처 | 실패한 뒤 다시 시도하는 순서를 추가 | [입력 폼의 상태 비교](#입력-폼의-상태-비교) |
-| #5 | 배포 사이트의 CRUD 확인 캡처 | 확인한 날짜, 시간, 환경을 표로 추가 | [배포 사이트 동작 확인](#배포-사이트-동작-확인) |
-| #6 | 훅 분리의 장단점 | 훅의 입력값과 반환값을 비교 | [커스텀 훅으로 나눈 이유](#커스텀-훅으로-나눈-이유) |
-| #7 | 폴더별 전체 파일 | 폴더마다 대표 파일을 따로 정리 | [폴더 구조](#폴더-구조) |
-| #8 | 컴포넌트별로 쓰는 곳 | 역할별로 나눈 기준을 한 줄씩 추가 | [컴포넌트가 왜 필요한가](#컴포넌트가-왜-필요한가) |
-| #9 | 페이지별 상태 컴포넌트 | 로그인과 보호 라우트의 사용 사례를 추가 | [로딩/성공/실패/빈 상태 처리](#로딩성공실패빈-상태-처리) |
-| #10 | 훅을 부르는 코드와 파일 | 페이지와 훅의 책임을 한 문장씩 짝지음 | [커스텀 훅으로 나눈 이유](#커스텀-훅으로-나눈-이유) |
-| #11 | `subject` 위치의 대안 비교 | 함께 쓰는 범위를 기준으로 state 위치를 정리 | [props와 state의 차이](#props와-state의-차이) |
-| #12 | 의존성 배열별 차이 | 배열이 없을 때의 위험과 재실행 조건을 추가 | [useEffect는 언제 실행되나](#useeffect는-언제-실행되나) |
-| #13 | 성공했을 때의 화면 전환 | 상태와 화면을 1:1로 정리하고 순서를 한 줄로 줄임 | [로딩/성공/실패/빈 상태 처리](#로딩성공실패빈-상태-처리) |
-| #14 | 상태를 바꾸는 파일 위치 | 상태와 화면의 전/후를 한 줄씩 정리 | [데이터 흐름](#데이터-흐름) |
-| #15 | 과목 고르기와 삭제 예시 | 세 기능을 같은 단계로 맞춘 표로 정리 | [기능 하나가 동작하는 순서 (새 기록 저장)](#기능-하나가-동작하는-순서-새-기록-저장) |
-| #16 | 고른 이유와 겪은 사례 2가지 | 이유와 어려움을 한 단락씩 나누고 결과를 요약 | [실제로 겪은 어려움](#실제로-겪은-어려움) |
+## 11. 평가 보완 내역
 
-## 참고
+평가를 받을 때마다 의견을 README에 반영했습니다. 통과한 항목은 1차 14개, 2차 16개, 3차 16개(전체 16개)입니다.
+
+| 항목 | 1차에 보완한 내용 | 2차에 보완한 내용 | 3차에 보완한 내용 | 바로 가기 |
+| --- | --- | --- | --- | --- |
+| #1 | 주소 7개의 화면 캡처 | 주소별 화면 예시와 보호 라우트 이동을 한 줄씩 추가 | 주소, 페이지 파일, 캡처를 표 하나로 묶음 | [4-2. 라우팅](#4-2-라우팅) |
+| #2 | 등록/수정/삭제 결과와 삭제 확인 창 캡처 | CRUD 순서를 표 하나로 정리 | 화면 전환 표를 줄이고 삭제를 코드와 짝지음 | [4-5. CRUD](#4-5-crud) |
+| #3 | 로딩/에러/빈/성공 화면 비교 캡처 | 화면별로 쓰는 상태를 표 하나로 정리 | 상태별로 쓰는 페이지를 표 하나로 압축 | [화면별로 쓰는 상태](#화면별로-쓰는-상태) |
+| #4 | 에러 문구, 저장 중, 저장 실패 캡처 | 실패한 뒤 다시 시도하는 순서를 추가 | 검증 실패와 저장 실패의 차이를 추가 | [검증 실패와 저장 실패의 차이](#검증-실패와-저장-실패의-차이) |
+| #5 | 배포 사이트의 CRUD 확인 캡처 | 확인한 날짜, 시간, 환경을 표로 추가 | 배포 캡처마다 보이는 증거를 적음 | [배포 사이트 동작 확인](#배포-사이트-동작-확인) |
+| #6 | 훅 분리의 장단점 | 훅의 입력값과 반환값을 비교 | 훅마다 책임과 반환값을 한 줄로 짝지음 | [커스텀 훅으로 나눈 이유](#커스텀-훅으로-나눈-이유) |
+| #7 | 폴더별 전체 파일 | 폴더마다 대표 파일을 따로 정리 | 폴더마다 대표 파일을 2개씩 같은 형식으로 맞춤 | [폴더 구조](#폴더-구조) |
+| #8 | 컴포넌트별로 쓰는 곳 | 역할별로 나눈 기준을 한 줄씩 추가 | 나눈 기준을 줄이고 다시 쓰는 이유를 추가 | [컴포넌트가 왜 필요한가](#컴포넌트가-왜-필요한가), [4-3. 컴포넌트 설계](#4-3-컴포넌트-설계) |
+| #9 | 페이지별 상태 컴포넌트 | 로그인과 보호 라우트의 사용 사례를 추가 | 상태 컴포넌트를 페이지 이름 기준으로 정리 | [화면별로 쓰는 상태](#화면별로-쓰는-상태) |
+| #10 | 훅을 부르는 코드와 파일 | 페이지와 훅의 책임을 한 문장씩 짝지음 | 장점과 단점을 같은 길이로 맞춤 | [커스텀 훅으로 나눈 이유](#커스텀-훅으로-나눈-이유) |
+| #11 | `subject` 위치의 대안 비교 | 함께 쓰는 범위를 기준으로 state 위치를 정리 | 컴포넌트, 페이지, 훅, Context별로 위치를 정리 | [props와 state의 차이](#props와-state의-차이) |
+| #12 | 의존성 배열별 차이 | 배열이 없을 때의 위험과 재실행 조건을 추가 | 배열마다 실행되는 때를 한 줄로 압축 | [useEffect는 언제 실행되나](#useeffect는-언제-실행되나) |
+| #13 | 성공했을 때의 화면 전환 | 상태와 화면을 1:1로 정리하고 순서를 한 줄로 줄임 | 상태가 바뀌는 순서를 코드와 짝지음 | [로딩/성공/실패/빈 상태 처리](#로딩성공실패빈-상태-처리) |
+| #14 | 상태를 바꾸는 파일 위치 | 상태와 화면의 전/후를 한 줄씩 정리 | 상태와 화면 변화를 페이지별로 압축 | [4-7. 이벤트와 렌더링](#4-7-이벤트와-렌더링) |
+| #15 | 과목 고르기와 삭제 예시 | 세 기능을 같은 단계로 맞춘 표로 정리 | 라우팅부터 렌더링까지 한 문장씩 나눔 | [기능 하나가 동작하는 순서 (새 기록 저장)](#기능-하나가-동작하는-순서-새-기록-저장) |
+| #16 | 고른 이유와 겪은 사례 2가지 | 이유와 어려움을 한 단락씩 나누고 결과를 요약 | Firebase와 한 줄 비교를 추가 | [Supabase를 고른 이유](#supabase를-고른-이유), [실제로 겪은 어려움](#실제로-겪은-어려움) |
+
+## 12. 참고
 
 - 기록은 누구나 볼 수 있으므로 개인정보는 저장하지 않습니다.
 - 회원가입 화면은 없습니다. 정해진 계정으로만 글을 쓸 수 있습니다. 로그인한 사람은 모든 기록을 고치고 지울 수 있습니다.
 
 ---
 
-## 공부 노트
+## 13. 공부 노트
 
 이 프로젝트를 만들면서 **같이 배운 내용**을 비전공자 눈높이로 정리한 노트입니다.
 미션 1-1에서 배운 HTML, CSS, JavaScript 위에 React가 무엇을 더해 주는지 이어서 볼 수 있어요.
@@ -897,7 +1104,13 @@ state는 컴포넌트가 기억하고 바꾸는 값이고, props는 부모에게
 <details>
 <summary><b>Q5. 기능 하나가 라우팅부터 렌더링까지 어떻게 연결되나요?</b></summary>
 
-새 기록 저장으로 설명하면, 로그인하고 `/logs/new` 주소로 가면(라우팅) `LogNewPage`가 `LogForm`을 보여줘요(컴포넌트). 글자를 치면 `values`에 저장되고(상태), 저장하기를 누르면 검사하고 Supabase로 보내요(이벤트). 성공하면 알림이 뜨고 상세 화면이 나와요(렌더링).
+새 기록 저장으로 설명할게요.
+
+1. **라우팅**: 로그인하고 `/logs/new` 주소로 가면 `LogNewPage`가 나와요.
+2. **컴포넌트**: `LogNewPage`가 `LogForm`을 보여줘요.
+3. **이벤트**: 저장하기를 눌러요.
+4. **상태**: `submitting`이 `true`로 바뀌어요.
+5. **렌더링**: 버튼이 "저장 중..."으로 바뀌고, 저장이 끝나면 알림과 상세 화면이 나와요.
 
 📍 내 코드: `App.jsx` → `LogNewPage.jsx` → `LogForm.jsx` → `logsApi.js`
 </details>
@@ -933,25 +1146,19 @@ state는 컴포넌트가 기억하고 바꾸는 값이고, props는 부모에게
 
 👉 목차
 
-> README는 이 순서로 정리했습니다. 위에서부터 차례대로 설명하겠습니다.
+> README는 미션 글의 순서대로 정리했습니다. 위에서부터 차례대로 설명하겠습니다.
 
-#### 대본 1. 기술 스택 ⭐
-
-👉 기술 스택 목록
-
-> 화면은 **React**로 만들었습니다. 레고 블록을 조립하듯 화면을 만드는 도구입니다. React Router는 주소마다 다른 화면을 보여주는 안내판입니다. 기록은 **Supabase**라는 인터넷 창고에 보관하고, **Vercel**로 인터넷에 올려서 누구나 들어올 수 있게 했습니다.
-
-#### 대본 2. 주요 기능 ⭐
+#### 대본 1. 프로젝트 소개 ⭐
 
 👉 주요 기능 목록
 
-> 할 수 있는 일은 크게 세 가지입니다. 첫째, 글을 쓰고, 보고, 고치고, 지울 수 있습니다. 둘째, 로그인하고 로그아웃할 수 있습니다. 셋째, 과목을 골라서 볼 수 있습니다. 빈칸이 있으면 알려주고, 저장하면 알림이 나옵니다.
+> 할 수 있는 일은 크게 세 가지입니다. 첫째, 글을 쓰고, 보고, 고치고, 지울 수 있습니다. 둘째, 로그인하고 로그아웃할 수 있습니다. 셋째, 과목을 골라서 볼 수 있습니다.
 
-#### 대본 3. 배포 사이트 동작 확인 ⭐
+#### 대본 2. 최종 결과물 ⭐
 
-👉 배포 주소를 눌러 사이트를 열어요
+👉 표를 보여준 다음 배포 주소를 눌러 사이트를 열어요
 
-> 이 사진들은 실제 사이트에서 찍은 것입니다. 예전 이름인 "공부 기록장"이 보이는 것은 이름을 바꾸기 전에 찍었기 때문입니다. 지금 사이트에서 직접 보여드리겠습니다.
+> 미션에서 만들라고 한 다섯 가지를 모두 만들었습니다. 사이트에서 직접 보여드리겠습니다.
 
 | 순서 | 이렇게 해요 | 이렇게 말해요 |
 |---|---|---|
@@ -967,49 +1174,7 @@ state는 컴포넌트가 기억하고 바꾸는 값이고, props는 부모에게
 
 9번에서는 방금 쓴 연습 글만 지우세요. 다 보여줬으면 README로 돌아와요.
 
-#### 대본 4. 화면별 캡처
-
-👉 로딩/에러/빈/성공 상태 비교 사진
-
-> 화면마다 찍은 사진입니다. 이 네 장을 봐 주세요. 기록을 기다릴 때는 동그라미가 돌고, 실패하면 다시 시도 버튼이 나오고, 기록이 없으면 없다고 알려줍니다. 일부러 만들기 어려운 화면이라 연습용 데이터를 넣어 찍었습니다.
-
-#### 대본 5. 실행 방법
-
-👉 번호 1~4
-
-> 다른 사람이 제 코드를 받아서 켜는 방법입니다. 창고를 만들고, 로그인할 계정을 만들고, 창고 주소와 키를 적은 다음, 명령어 두 줄을 입력하면 됩니다. 주소와 키를 적은 파일은 GitHub에 올리지 않았습니다.
-
-#### 대본 6. 페이지 ⭐
-
-👉 페이지 표
-
-> 주소마다 어떤 화면이 나오는지 적은 표입니다. 화면은 여섯 개이고, 없는 주소로 가면 안내 화면이 나옵니다. 글쓰기와 고치기 화면은 로그인해야 들어갈 수 있습니다.
-
-#### 대본 7. 폴더 구조 ⭐
-
-👉 대표 파일 표
-
-> 파일을 역할별로 나눠 담았습니다. 서랍마다 이름표를 붙인 것과 같습니다. pages에는 화면, components에는 여러 번 쓰는 조각, hooks에는 기록을 가져오는 심부름꾼, lib에는 창고와 이야기하는 코드가 있습니다.
-
-#### 대본 8. 데이터 흐름 ⭐
-
-👉 표의 첫 줄 (영어 선택)
-
-> 버튼을 누르면 화면이 왜 바뀌는지 정리한 표입니다. 앱은 지금 고른 과목 같은 것을 **기억**하고 있습니다. 이것을 state라고 합니다. 영어를 고르면 기억하는 값이 바뀌고, React가 그에 맞게 화면을 다시 그립니다.
-
-#### 대본 9. Supabase를 고른 이유와 연동하면서 겪은 어려움 ⭐
-
-👉 실제로 겪은 어려움 표
-
-> 이미 있는 **GitHub 계정으로 바로 시작**할 수 있어서 Supabase를 골랐습니다. 가장 어려웠던 것은 사이트와 창고를 연결하는 일이었습니다. 연결할 주소와 키를 찾지 못해서 처음부터 다시 만들었습니다. 다시 하면서 어디에 무엇이 있는지 알게 됐습니다.
-
-#### 대본 10. 만든 과정
-
-👉 번호 1~8
-
-> 먼저 화면 틀을 만들고, 창고를 연결하고, 기록을 보여줬습니다. 그다음 쓰기, 고치기, 지우기를 넣고 인터넷에 올렸습니다. 마지막으로 로그인을 추가하고 이름을 블로그로 바꿨습니다.
-
-#### 대본 11. 핵심 개념 정리 ⭐
+#### 대본 3. 과제 목표 ⭐
 
 👉 소제목을 하나씩 내리면서
 
@@ -1021,29 +1186,74 @@ state는 컴포넌트가 기억하고 바꾸는 값이고, props는 부모에게
 | props와 state의 차이 | state는 내가 기억하는 것이고, props는 남이 건네준 것입니다. 목록 화면이 기록을 기억하고 있다가 카드에게 하나씩 건네줍니다. |
 | useEffect는 언제 실행되나 | 화면이 나온 다음에 할 일을 적는 곳입니다. "화면이 나오면 기록을 가져와"라고 적었습니다. |
 | 로딩/성공/실패/빈 상태 처리 | 기다리는 중, 실패, 기록 없음, 성공에 따라 화면을 하나씩 정해 두었습니다. |
-| 커스텀 훅으로 나눈 이유 | 손님과 주방처럼 나눴습니다. 화면은 "기록 주세요"라고만 하고, 가져오는 일은 훅이 합니다. |
-| 로그인과 보호 라우트 | 문을 두 개 만들었습니다. 화면에서 한 번 막고, 창고에서도 한 번 더 막습니다. |
 | 기능 하나가 동작하는 순서 | 글을 쓰고 저장을 누르면, 빈칸을 검사하고, 창고에 저장하고, 알림을 보여주고, 방금 쓴 글로 이동합니다. |
 
-#### 대본 12. 미션 체크리스트 ⭐
+#### 대본 4. 기능 요구 사항 ⭐
 
-👉 체크 표시
+👉 4-1부터 4-8까지 내리면서
 
-> 미션에서 하라고 한 것을 하나씩 확인한 목록입니다. 필수는 모두 했고, 선택 과제인 전역 상태, 성능 최적화, 로그인도 모두 했습니다.
+> 미션에서 요구한 여덟 가지를 어떻게 만들었는지 적었습니다.
 
-#### 대본 13. 평가 보완 내역
+| 소제목 | 이렇게 말해요 |
+|---|---|
+| 4-1. 프로젝트 기본 구성 | 서랍마다 이름표를 붙이듯 파일을 나눴습니다. 화면, 여러 번 쓰는 조각, 기록을 가져오는 심부름꾼, 창고와 이야기하는 코드입니다. |
+| 4-2. 라우팅 | 주소마다 다른 화면이 나옵니다. 화면은 여섯 개이고, 없는 주소로 가면 안내 화면이 나옵니다. |
+| 4-3. 컴포넌트 설계 | 여러 번 쓰는 조각을 열두 개 만들었습니다. 버튼 하나를 네 곳에서 씁니다. |
+| 4-4. 상태 관리 | 기다릴 때는 동그라미가 돌고, 실패하면 다시 시도 버튼이 나옵니다. 기록을 가져오는 일은 심부름꾼 파일에 따로 맡겼습니다. |
+| 4-5. CRUD | 쓰기, 보기, 고치기, 지우기입니다. 모두 인터넷 창고에 저장됩니다. |
+| 4-6. 폼 UX | 빈칸이 있으면 빨간 글씨로 알려줍니다. 저장하는 동안에는 버튼이 눌리지 않고, 실패해도 쓴 글은 남아 있습니다. |
+| 4-7. 이벤트와 렌더링 | 버튼을 누르면 앱이 기억하는 것이 바뀌고, React가 그에 맞게 화면을 다시 그립니다. |
+| 4-8. 배포 | 실제 사이트에서 글을 쓰고 고치면서 찍은 사진입니다. 지우는 사진 두 장은 연습용 데이터로 찍었고, 실제 사이트에서도 지워지는 것을 확인했습니다. |
+
+#### 대본 5. 보너스 과제 ⭐
+
+👉 소제목 3개
+
+> 선택 과제 세 가지도 모두 했습니다. 알림과 로그인 정보는 어느 화면에서든 쓸 수 있게 **교내 방송**처럼 만들었습니다. 화면이 괜히 다시 그려지지 않게 했고, 로그인한 사람만 글을 쓸 수 있게 했습니다.
+
+#### 대본 6. 개발 환경 ⭐
+
+👉 기술 스택과 실행 방법
+
+> 화면은 **React**로 만들었습니다. 레고 블록을 조립하듯 화면을 만드는 도구입니다. 기록은 **Supabase**라는 인터넷 창고에 보관하고, **Vercel**로 인터넷에 올렸습니다. 아래에는 다른 사람이 제 코드를 받아서 켜는 방법을 적었습니다.
+
+#### 대본 7. 제약 사항 ⭐
+
+👉 실제로 겪은 어려움 표
+
+> 지켜야 할 조건도 모두 지켰습니다. 창고 주소와 키는 GitHub에 올리지 않았습니다. Supabase는 이미 있는 **GitHub 계정으로 바로 시작**할 수 있어서 골랐습니다. 가장 어려웠던 것은 사이트와 창고를 연결하는 일이었습니다. 주소와 키를 찾지 못해서 처음부터 다시 만들었습니다.
+
+#### 대본 8. 결과 예시 확인
 
 👉 표
 
-> 평가에서 부족하다고 한 점을 어떻게 고쳤는지 적었습니다. 처음에는 두 항목이 통과하지 못했습니다. 실제 사이트 사진과 Supabase를 고른 이유를 더한 뒤에 모두 통과했습니다.
+> 미션에 나온 결과 예시 다섯 가지와 제 사이트를 비교한 표입니다. 다섯 가지 모두 똑같이 됩니다.
 
-#### 대본 14. 참고 ⭐
+#### 대본 9. 미션 체크리스트
+
+👉 체크 표시
+
+> 미션에서 하라고 한 것을 하나씩 확인한 목록입니다. 필수와 선택 과제를 모두 했습니다.
+
+#### 대본 10. 만든 과정
+
+👉 번호 1~8
+
+> 먼저 화면 틀을 만들고, 창고를 연결하고, 기록을 보여줬습니다. 그다음 쓰기, 고치기, 지우기를 넣고 인터넷에 올렸습니다. 마지막으로 로그인을 추가하고 이름을 블로그로 바꿨습니다.
+
+#### 대본 11. 평가 보완 내역
+
+👉 표
+
+> 평가에서 부족하다고 한 점을 어떻게 고쳤는지 적었습니다. 처음에는 두 항목이 통과하지 못했지만, 고친 뒤에 모두 통과했습니다.
+
+#### 대본 12. 참고 ⭐
 
 👉 참고 두 줄
 
-> 기록은 누구나 볼 수 있어서 개인정보는 쓰지 않습니다. 아직 회원가입이 없어서 정해진 계정으로만 글을 쓸 수 있습니다. 앞으로는 누구나 가입해서 자기 글만 관리하게 만들고 싶습니다.
+> 아직 회원가입이 없어서 정해진 계정으로만 글을 쓸 수 있습니다. 앞으로는 누구나 가입해서 자기 글만 관리하게 만들고 싶습니다.
 
-#### 대본 15. 공부 노트
+#### 대본 13. 공부 노트
 
 👉 공부 노트 목차
 
