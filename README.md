@@ -281,10 +281,10 @@ if (!log) return <EmptyState message="기록을 찾을 수 없습니다." />
 | `hooks` | 상태와 데이터 조회 | `useLogs.js`: 목록 조회 | `useLogDetail.js`: 기록 하나 조회 |
 | `lib` | 화면이 없는 공통 코드 | `logsApi.js`: Supabase 요청 | `validateLog.js`: 입력값 검사 |
 
-전체 파일은 이렇게 놓여 있습니다.
+전체 파일은 이렇게 놓여 있습니다. `src`는 **source(소스 코드)** 의 줄임말로, React로 쓴 코드를 모아 둔 가장 큰 서랍입니다. 그 안에 `pages`, `components`, `hooks`, `lib`라는 작은 서랍이 있습니다.
 
 ```
-src
+src                        직접 쓴 코드를 모아 둔 폴더 (source의 줄임말)
 ├─ App.jsx                 주소와 페이지를 짝지은 표
 ├─ main.jsx                앱의 시작점
 ├─ index.css               전체 스타일
